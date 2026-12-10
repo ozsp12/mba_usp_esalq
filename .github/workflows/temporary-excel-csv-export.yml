@@ -1,0 +1,163 @@
+name: One-time Excel worksheet CSV export
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/temporary-excel-csv-export.yml"
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export all worksheets and verify CSV cell contents
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import csv
+          import hashlib
+          import json
+          import posixpath
+          import re
+          import zipfile
+          import xml.etree.ElementTree as ET
+
+          data = Path("data")
+          workbooks = sorted(data.glob("*.xlsx"))
+          if not workbooks:
+              raise RuntimeError("No Excel workbooks in data/")
+          original = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in workbooks}
+
+          def text_value(node):
+              if node is None:
+                  return ""
+              return "".join(t.text or "" for t in node.findall("{*}t") + node.findall("{*}r/{*}t"))
+
+          def decode_string(value):
+              return re.sub(r"_x([0-9A-Fa-f]{4})_", lambda m: chr(int(m.group(1), 16)), value)
+
+          def coordinate(ref):
+              m = re.fullmatch(r"([A-Z]+)([1-9][0-9]*)", ref)
+              if m is None:
+                  raise ValueError(f"Invalid cell reference: {ref}")
+              col = 0
+              for letter in m.group(1):
+                  col = col * 26 + ord(letter) - 64
+              return int(m.group(2)), col
+
+          def sheet_filename(workbook, name):
+              safe = re.sub(r"[^\w.-]+", "_", name, flags=re.UNICODE).strip("._") or "Sheet"
+              return data / f"{workbook.stem}__{safe}.csv"
+
+          report = []
+          outputs = set()
+          for workbook in workbooks:
+              with zipfile.ZipFile(workbook) as archive:
+                  book = ET.fromstring(archive.read("xl/workbook.xml"))
+                  rels = ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+                  targets = {r.attrib["Id"]: r.attrib for r in rels}
+                  strings = []
+                  if "xl/sharedStrings.xml" in archive.namelist():
+                      root = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+                      strings = [decode_string(text_value(si)) for si in root.findall("{*}si")]
+                  for sheet in book.findall("{*}sheets/{*}sheet"):
+                      name = sheet.attrib["name"]
+                      rel_id = next(v for k, v in sheet.attrib.items() if k.endswith("}id"))
+                      rel = targets[rel_id]
+                      if not rel["Type"].endswith("/worksheet"):
+                          raise RuntimeError(f"{workbook.name}: {name!r} is not a data worksheet")
+                      target = rel["Target"]
+                      target = target.lstrip("/") if target.startswith("/") else posixpath.normpath(posixpath.join("xl", target))
+                      worksheet = ET.fromstring(archive.read(target))
+                      cells = {}
+                      nrows = ncols = formulas = cached_formulas = fallback_formulas = missing_shared = 0
+                      for cell in worksheet.findall("{*}sheetData/{*}row/{*}c"):
+                          v = cell.find("{*}v")
+                          f = cell.find("{*}f")
+                          inline = cell.find("{*}is")
+                          if v is None and f is None and inline is None:
+                              continue
+                          row, col = coordinate(cell.attrib["r"])
+                          raw = (v.text or "") if v is not None else ""
+                          kind = cell.get("t", "n")
+                          if f is not None:
+                              formulas += 1
+                              if v is not None and (v.text is not None or kind == "str"):
+                                  cached_formulas += 1
+                              elif f.text:
+                                  raw = "=" + f.text
+                                  kind = "formula"
+                                  fallback_formulas += 1
+                              else:
+                                  missing_shared += 1
+                          if kind == "s" and raw:
+                              value = strings[int(raw)]
+                          elif kind == "inlineStr":
+                              value = decode_string(text_value(inline))
+                          elif kind == "b" and raw:
+                              value = "TRUE" if raw == "1" else "FALSE"
+                          elif kind == "str":
+                              value = decode_string(raw)
+                          else:
+                              value = raw
+                          cells[row, col] = value
+                          nrows = max(nrows, row)
+                          ncols = max(ncols, col)
+
+                      output = sheet_filename(workbook, name)
+                      if str(output).casefold() in outputs:
+                          raise RuntimeError(f"CSV filename collision: {output}")
+                      outputs.add(str(output).casefold())
+                      if output.exists():
+                          raise RuntimeError(f"Refusing to overwrite existing file: {output}")
+                      def values(row):
+                          return [cells.get((row, col), "") for col in range(1, ncols + 1)]
+                      with output.open("w", encoding="utf-8", newline="") as file:
+                          writer = csv.writer(file, lineterminator="\r\n")
+                          writer.writerows(values(row) for row in range(1, nrows + 1))
+                      with output.open("r", encoding="utf-8", newline="") as file:
+                          reader = csv.reader(file)
+                          rows_read = 0
+                          for row, actual in enumerate(reader, start=1):
+                              if row > nrows or actual != values(row):
+                                  raise RuntimeError(f"CSV cell mismatch: {output}, row {row}")
+                              rows_read = row
+                          if rows_read != nrows:
+                              raise RuntimeError(f"CSV row count mismatch: {output}")
+                      entry = {
+                          "workbook": workbook.name, "sheet": name,
+                          "visibility": sheet.get("state", "visible"), "csv": output.name,
+                          "rows": nrows, "columns": ncols,
+                          "formula_cells": formulas, "cached_formula_values": cached_formulas,
+                          "formula_text_fallback": fallback_formulas,
+                          "shared_formula_without_cache": missing_shared,
+                          "verified": True,
+                      }
+                      report.append(entry)
+                      print("SHEET_RESULT " + json.dumps(entry, ensure_ascii=False), flush=True)
+
+          for workbook, digest in original.items():
+              if hashlib.sha256(workbook.read_bytes()).hexdigest() != digest:
+                  raise RuntimeError(f"Original workbook changed: {workbook}")
+          print("EXPORT_SUMMARY " + json.dumps({
+              "workbooks": len(workbooks), "worksheets": len(report),
+              "verified_csvs": len(outputs), "original_workbooks_unchanged": True,
+              "formula_cells": sum(r["formula_cells"] for r in report),
+              "cached_formula_values": sum(r["cached_formula_values"] for r in report),
+              "formula_text_fallback": sum(r["formula_text_fallback"] for r in report),
+              "shared_formula_without_cache": sum(r["shared_formula_without_cache"] for r in report),
+          }), flush=True)
+          PY
+      - name: Commit CSV exports only
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/*.csv
+          git diff --cached --name-status
+          git diff --cached --quiet && { echo "No new CSV files"; exit 1; }
+          git commit -m "data: export all Excel worksheets to CSV for validation"
+          git push origin HEAD:main
