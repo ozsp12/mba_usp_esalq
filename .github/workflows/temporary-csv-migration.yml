@@ -1,0 +1,103 @@
+name: One-time CSV migration validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/temporary-csv-migration.yml"
+permissions:
+  contents: write
+env:
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pipeline dependencies and temporary Excel comparison reader
+        run: python -m pip install -r requirements.txt openpyxl
+      - name: Compare both generators and clustering against the original Excel execution
+        shell: bash
+        run: |
+          python - <<'PY'
+          import random
+          import subprocess
+          import sys
+          import tempfile
+          import types
+          from pathlib import Path
+          import numpy as np
+          import pandas as pd
+
+          root = Path.cwd()
+          sys.path.insert(0, str(root / "src"))
+          import stage01
+          import stage02
+          import cluster_analysis
+          baseline = "4edc722640a604df2f27e97c39cbe8d608150bcb"
+          workbook = root / "data/deparas.xlsx"
+
+          def previous_module(path):
+              source = subprocess.check_output(
+                  ["git", "show", f"{baseline}:{path}"], text=True)
+              module = types.ModuleType("legacy_" + Path(path).stem)
+              module.__file__ = str(root / path)
+              exec(compile(source, module.__file__, "exec"), module.__dict__)
+              return module
+
+          previous_stage01 = previous_module("src/stage01.py")
+          previous_analysis = previous_module("src/cluster_analysis.py")
+
+          old_params = previous_analysis.read_parameters(workbook)
+          new_params = stage01.read_parameters()
+          for name, original, migrated in zip(("ProbFeatures", "state", "dummy"), old_params, new_params):
+              pd.testing.assert_frame_equal(original, migrated, check_dtype=False,
+                                            check_exact=False, rtol=1e-12, atol=1e-14)
+              print("CSV_PARAMETER_PARITY", name, migrated.shape, flush=True)
+
+          with tempfile.TemporaryDirectory() as d:
+              p = Path(d)
+              old_legacy = previous_stage01.run(workbook=workbook, output=p/"old.csv", seed=42)
+              new_legacy = stage01.run(output=p/"new.csv", seed=42, profile="legacy")
+              pd.testing.assert_frame_equal(old_legacy, new_legacy, check_exact=True)
+              print("LEGACY_GENERATOR_PARITY", new_legacy.shape, flush=True)
+
+          np.random.seed(42)
+          random.seed(42)
+          original = previous_analysis.generate_dataset(*old_params)
+          migrated = stage01.run(seed=42)
+          pd.testing.assert_frame_equal(original, migrated, check_exact=True)
+          print("THESIS_GENERATOR_PARITY", migrated.shape, flush=True)
+
+          features = [f for f in original.columns if f not in previous_analysis.EXCLUDED]
+          expected, _, _, _, old_model = previous_analysis.creating_clusters(original, original[features], 6)
+          stage02.run()
+          actual = cluster_analysis.run()
+          pd.testing.assert_frame_equal(expected, actual, check_exact=True)
+          old_dispersion = previous_analysis.creates_dispersion_table(expected, old_params[0])
+          new_dispersion = cluster_analysis.creates_dispersion_table(actual, new_params[0])
+          pd.testing.assert_frame_equal(old_dispersion, new_dispersion, check_exact=True)
+          print("CLUSTER_LABELS_AND_DISPERSION_PARITY", actual.shape, flush=True)
+
+          saved_model = pd.read_csv("assets/tables_thesis/cluster_model_notebook.csv")
+          np.testing.assert_allclose(saved_model.inertia.iloc[0], old_model.inertia_, rtol=1e-12)
+          print("MODEL_INERTIA_PARITY", old_model.inertia_, flush=True)
+          print("PIPELINE_VALIDATION_PASSED", flush=True)
+          PY
+      - name: Remove the validated Excel inputs and publish regenerated assets
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -- data/*.xlsx
+          git add -- assets/dataset.csv assets/cluster_analysis_dataset.csv assets/tables_eda/ assets/figures_eda/ assets/tables_thesis/ assets/figures_thesis/
+          git diff --cached --stat
+          git commit -m "data: publish CSV-only sequential pipeline outputs and remove validated Excel originals"
+          git push origin HEAD:main

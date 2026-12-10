@@ -1,21 +1,19 @@
-"""Reprodução executável de notebooks/cluster_analysis.ipynb.
+"""Stage 03 — reproduce the clustering and analyses of cluster_analysis.ipynb.
 
-Fontes: as abas ProbFeatures, state e dummy de data/deparas.xlsx.
-Saídas: CSV em assets/tables_thesis, PNG em assets/figures_thesis,
-e dataset completo em assets/cluster_analysis_dataset.csv.
+Input: assets/dataset.csv, generated exclusively by stage01.
+Feature metadata: assets/data/deparas__ProbFeatures.csv.
+Outputs: CSV tables and PNG figures under assets/tables_thesis and
+assets/figures_thesis, plus the labeled dataset.
 
-Preserva as 51 variáveis, a geração por perfil, MinMaxScaler, KMeans com
-init='random', seis clusters e as análises do notebook. Pequenas adaptações
-são necessárias para executar fora do Jupyter (salvar figuras e numeric_only).
-O notebook não registra seed para a geração sintética; --seed 42 torna a
-nova execução reprodutível sem alegar igualdade com a amostra histórica.
+The six-cluster MinMaxScaler/KMeans configuration is preserved. The elbow
+method has an explicit seed; figure styling and numerical-only aggregation
+are adapted for a non-interactive runtime.
 """
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
-import random
 
 import matplotlib
 matplotlib.use("Agg")
@@ -24,65 +22,17 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
 from sklearn.preprocessing import MinMaxScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
+DATA = ASSETS / "data"
 TABLES = ASSETS / "tables_thesis"
 FIGURES = ASSETS / "figures_thesis"
-COUNTS = (("c1", 2500), ("c2", 800), ("c3", 700),
-          ("c4", 400), ("c5", 300), ("c6", 500))
 EXCLUDED = ("id", "ClusterName", "IdBranch", "State",
             "DummyInsideShopping", "DummyPrimeZone")
 PAIRS = ((0, 1), (0, 2), (0, 3), (1, 4))
-
-
-def read_parameters(workbook: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    return (
-        pd.read_excel(workbook, sheet_name="ProbFeatures"),
-        pd.read_excel(workbook, sheet_name="state"),
-        pd.read_excel(workbook, sheet_name="dummy"),
-    )
-
-
-def create_cluster(dp: pd.DataFrame, cluster: str, dpuf: pd.DataFrame,
-                   dpdummy: pd.DataFrame, n: int) -> pd.DataFrame:
-    """Port of CreateCluster; preserve reverse feature order and RNG call order."""
-    parameters = dp[dp["ClusterName"] == cluster]
-    names = list(parameters.Features)
-    means = list(parameters.Mean)
-    deviations = list(parameters.Std)
-    m = len(names)
-    if m != 51:
-        raise ValueError(f"{cluster}: expected 51 features; got {m}")
-    df = pd.DataFrame({"id": np.arange(1, n + 1)})
-    df["id"] = df["id"].astype(int).apply(lambda x: "{0:0>4}".format(x)).astype(str)
-    df["ClusterName"] = parameters["ClusterName"].unique()[0]
-    df["IdBranch"] = df["ClusterName"] + "_" + df["id"]
-    for k in range(m):
-        i = m - k - 1
-        values = np.round(np.random.normal(means[i], deviations[i], n), 0).astype(int)
-        df = df.join(pd.DataFrame({names[i]: values}))
-    for feature in ("NumberManagerBusinessCapacity",
-                    "NumberManagerPersonalCapacity", "NumberTellerCapacity"):
-        df.loc[df[feature] <= 0, feature] = 1
-    df["State"] = random.choices(
-        population=list(dpuf.State.unique()),
-        weights=list(dpuf.Apriori.unique()),
-        k=n,
-    )
-    for feature in ("DummyInsideShopping", "DummyPrimeZone"):
-        p = dpdummy[
-            (dpdummy["ClusterName"] == cluster) & (dpdummy["Features"] == feature)
-        ]["Probability"].values[0]
-        df[feature] = random.choices(population=[1, 0], weights=[p, 1-p], k=n)
-    return df
-
-
-def generate_dataset(dp: pd.DataFrame, dpuf: pd.DataFrame,
-                     dpdummy: pd.DataFrame) -> pd.DataFrame:
-    frames = [create_cluster(dp, name, dpuf, dpdummy, n) for name, n in COUNTS]
-    return pd.concat(frames).reset_index().drop(columns="index")
 
 
 def creating_clusters(df: pd.DataFrame, dfx: pd.DataFrame, n: int = 6):
@@ -183,7 +133,6 @@ def export_feature_distributions(df: pd.DataFrame,
                                  features: list[str]) -> None:
     # The original notebook defines this plot but does not execute it.
     fig, axes = plt.subplots(17, 3, figsize=(18, 57))
-    columns = features + ["DummyInsideShopping", "DummyPrimeZone", "Cluster"]
     # 53 columns would exceed its 51-cell layout; use original 51 model features.
     for name, ax in zip(features, axes.flat):
         sns.histplot(data=df, x=name, ax=ax, bins=30)
@@ -205,54 +154,118 @@ def export_pairplot(df: pd.DataFrame, x: pd.DataFrame) -> None:
     plt.close(grid.fig)
 
 
-def run(*, workbook: Path = ROOT / "data" / "deparas.xlsx",
-        seed: int | None = 42) -> pd.DataFrame:
-    """Generate the original notebook's outputs without creating directories."""
+def export_thesis_summaries(df: pd.DataFrame, x: pd.DataFrame,
+                            dp: pd.DataFrame, metadata: pd.DataFrame) -> None:
+    """Regenerate the earlier supplementary outputs using the same fitted labels."""
+    features = x.columns.tolist()
+    groups = dp[["Features", "FeatureGrouping"]].drop_duplicates().set_index("Features")["FeatureGrouping"]
+    sizes = df["Cluster"].value_counts().sort_index().rename_axis("Cluster")
+    sizes.rename("Branches").to_csv(TABLES / "cluster_sizes.csv")
+    means = df.groupby("Cluster")[features].mean().T
+    stds = df.groupby("Cluster")[features].std().T
+    dispersion = stds.div(means.where(means.ne(0)))
+    for filename, table in (("cluster_means", means), ("cluster_std", stds),
+                            ("cluster_dispersion", dispersion)):
+        output = table.copy()
+        output.insert(0, "FeatureGrouping", groups.reindex(table.index))
+        output.to_csv(TABLES / f"{filename}.csv", index_label="Features")
+
+    # Retain the previous supplementary definition: unweighted z-scores
+    # across cluster means, distinct from the frozen thesis workbook formulas.
+    row_std = means.std(axis=1, ddof=0).replace(0, np.nan)
+    zscores = means.sub(means.mean(axis=1), axis=0).div(row_std, axis=0).fillna(0)
+    output = zscores.copy()
+    output.insert(0, "FeatureGrouping", groups.reindex(zscores.index))
+    output.to_csv(TABLES / "cluster_zscores.csv", index_label="Features")
+    group_profiles = zscores.groupby(groups.reindex(zscores.index)).mean()
+    group_profiles.index.name = "FeatureGrouping"
+    group_profiles.to_csv(TABLES / "macro_group_profiles.csv")
+    group_dispersion = dispersion.groupby(groups.reindex(dispersion.index)).mean()
+    group_dispersion.index.name = "FeatureGrouping"
+    group_dispersion.to_csv(TABLES / "macro_group_dispersion.csv")
+    pd.crosstab(df["ClusterName"], df["Cluster"]).to_csv(TABLES / "cluster_contingency.csv")
+    df.to_csv(TABLES / "clustered_dataset.csv", index=False)
+    metadata.to_csv(TABLES / "model_parameters.csv", index=False)
+
+    plt.figure(figsize=(7.5, 4.5))
+    sns.barplot(x=sizes.index.astype(str), y=sizes.values)
+    plt.xlabel("K-means cluster")
+    plt.ylabel("Branches")
+    plt.title("Number of branches by cluster")
+    plt.tight_layout()
+    save_figure("cluster_sizes.png", dpi=180)
+
+    for table, filename, title in (
+        (dispersion, "dispersion.png", "Within-cluster dispersion (std / mean)"),
+        (zscores, "zscore_profiles.png", "Cluster feature profiles — z-score"),
+        (group_profiles, "macro_group_profiles.png", "Macro-group mean z-score"),
+        (group_dispersion, "macro_group_dispersion.png", "Mean macro-group dispersion"),
+    ):
+        plt.figure(figsize=(11, max(5, min(14, 0.26 * len(table)))))
+        sns.heatmap(table, cmap="coolwarm", center=0, annot=len(table) <= 8, fmt=".2f")
+        plt.tick_params(labelsize=7)
+        plt.title(title)
+        plt.tight_layout()
+        save_figure(filename, dpi=180)
+
+    coordinates = PCA(n_components=2).fit_transform(MinMaxScaler().fit_transform(x))
+    plt.figure(figsize=(8, 6))
+    sns.scatterplot(x=coordinates[:, 0], y=coordinates[:, 1],
+                    hue=df["Cluster"].astype(str), s=15, alpha=0.55, linewidth=0)
+    plt.title("K-means clusters — PCA of MinMax-scaled features")
+    plt.xlabel("PC1")
+    plt.ylabel("PC2")
+    plt.tight_layout()
+    save_figure("clusters_pca.png", dpi=180)
+
+
+def run(dataset: Path = ASSETS / "dataset.csv", *,
+        data_dir: Path = DATA, elbow_seed: int = 42) -> pd.DataFrame:
+    """Cluster the exact stage01 dataset; no generation occurs in stage03."""
     for path in (ASSETS, TABLES, FIGURES):
         if not path.is_dir():
             raise FileNotFoundError(f"Missing pre-existing asset directory: {path}")
-    if seed is not None:
-        np.random.seed(seed)
-        random.seed(seed)
-    dp, dpuf, dpdummy = read_parameters(workbook)
-    df = generate_dataset(dp, dpuf, dpdummy)
+
+    df = pd.read_csv(dataset, dtype={"id": str}, float_precision="round_trip")
+    dp = pd.read_csv(data_dir / "deparas__ProbFeatures.csv", float_precision="round_trip")
     features = [name for name in df.columns if name not in EXCLUDED]
     x = df[features]
     df, x, X, clusters, kmeans = creating_clusters(df, x, 6)
 
     df.to_csv(ASSETS / "cluster_analysis_dataset.csv", index=False)
     clusters.to_csv(TABLES / "cluster_labels.csv", index=False)
-    creates_cluster_pivot_table(df).to_csv(
-        TABLES / "cluster_pivot.csv", index=False
-    )
+    creates_cluster_pivot_table(df).to_csv(TABLES / "cluster_pivot.csv", index=False)
     tb = creates_dispersion_table(df, dp)
     tb.to_csv(TABLES / "table_dispersion_notebook.csv", index=False)
     tb.groupby("FeatureGrouping", as_index=False).mean(numeric_only=True).to_csv(
         TABLES / "macro_dispersion_notebook.csv", index=False
     )
-    pd.DataFrame([{
+    metadata = pd.DataFrame([{
+        "source_dataset": dataset.name,
         "n_samples": len(df), "n_features": len(features),
         "n_clusters": 6, "init": "random", "n_init": 10, "max_iter": 300,
-        "kmeans_random_state": 42, "synthetic_seed": seed,
+        "kmeans_random_state": 42, "elbow_seed": elbow_seed,
         "preprocessor": "MinMaxScaler", "inertia": kmeans.inertia_,
-    }]).to_csv(TABLES / "cluster_model_notebook.csv", index=False)
-    export_elbow(x, seed=seed if seed is not None else 42)
+    }])
+    metadata.to_csv(TABLES / "cluster_model_notebook.csv", index=False)
+    export_elbow(x, seed=elbow_seed)
     export_scatter_plots(X, df["Cluster"], features)
     export_centroid_plots(kmeans.cluster_centers_, features)
     export_feature_distributions(df, features)
     export_pairplot(df, x)
-    print(f"cluster_analysis: {len(df)} rows, {len(features)} input features, "
+    export_thesis_summaries(df, x, dp, metadata)
+    print(f"stage03: {len(df)} rows, {len(features)} input features, "
           f"clusters={df['Cluster'].nunique()}; assets={ASSETS}")
     return df
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workbook", type=Path,
-                        default=ROOT / "data" / "deparas.xlsx")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--input", type=Path, default=ASSETS / "dataset.csv")
+    parser.add_argument("--data-dir", type=Path, default=DATA)
+    parser.add_argument("--elbow-seed", type=int, default=42)
     args = parser.parse_args()
-    run(workbook=args.workbook, seed=args.seed)
+    run(args.input, data_dir=args.data_dir, elbow_seed=args.elbow_seed)
 
 
 if __name__ == "__main__":
