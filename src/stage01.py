@@ -1,8 +1,9 @@
-"""Stage 01 — synthetic branch data, ported from the original generation notebook.
+"""Stage 01 — generate the synthetic branch dataset from CSV parameters.
 
-The three legacy generator functions and their numeric parameters below are
-reproduced verbatim from notebooks/create_dataframes.ipynb. Without a seed,
-the generator intentionally retains the original stochastic behavior.
+The default thesis profile reproduces the generation in cluster_analysis.ipynb.
+The optional legacy profile retains the fixed parameters from create_dataframes.ipynb.
+Both profiles use a single shared generator; the original notebook feature
+order and random-number call order are preserved.
 """
 
 from __future__ import annotations
@@ -15,8 +16,14 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets"
+DATA = ASSETS / "data"
+COUNTS = (("c1", 2500), ("c2", 800), ("c3", 700),
+          ("c4", 400), ("c5", 300), ("c6", 500))
 
-#
+
+# Historical parameter definitions from create_dataframes.ipynb.
+# Retained only for the explicit legacy profile.
 def CreatesDFStateProba():
     #
     State = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB',
@@ -112,107 +119,85 @@ def CreatesDFDP(k):
     #
     return df
 
-def CreateCluster(dp,cluster,dpuf,dpdummy,n):
-    #
-    dp = dp[dp['ClusterName'] == cluster]
-    #
-    array_feature_names = list(dp.Features)
-    #
-    array_avg = list(dp.Mean)
-    #
-    array_std = list(dp.Std)
-    #
-    m = len(array_feature_names)
-    #
-    new_frame = pd.DataFrame()
-    #
-    id_number = np.arange(1,n+1)
-    #
-    df = pd.DataFrame({'id':id_number})
-    #
-    df['id'] = df['id'].astype(int).apply(lambda x: '{0:0>4}'.format(x)).astype(str)
-    #
-    df['ClusterName'] = dp['ClusterName'].unique()[0]  
-    #
-    df['IdBranch'] = df['ClusterName'] + '_' + df['id']  
-    #
-    for k in range(m):            
-        #
-        frame = np.array
-        #
-        frame = np.round(np.random.normal(array_avg[m - k - 1], array_std[m - k - 1], n),0).astype(int)
-        #
-        new_frame = pd.DataFrame({array_feature_names[m - k - 1]:frame})   
-        #
-        df = df.join(new_frame) 
-    #
-    df.loc[df['NumberManagerBusinessCapacity'] <= 0, 'NumberManagerBusinessCapacity'] = 1  
-    #
-    df.loc[df['NumberManagerPersonalCapacity'] <= 0, 'NumberManagerPersonalCapacity'] = 1  
-    #
-    df.loc[df['NumberTellerCapacity'] <= 0, 'NumberTellerCapacity'] = 1
-    #
-    array_uf = list(dpuf.State.unique())  
-    #
-    prob_uf = list(dpuf.Apriori.unique())  
-    # creates array for estado_civil
-    df['State'] = random.choices(population = array_uf, weights = prob_uf, k = n)
-    # array for probability on branches inside shopping
-    shopping = [1,0]
-    # probability of dummy = 1 for branches inside shopping
-    p = dpdummy[(dpdummy['ClusterName'] == cluster) & 
-                (dpdummy['Features'] == 'DummyInsideShopping')]['Probability'].values[0]
-    # probability array
-    prob_shopping = [p,1-p]
-    # creates feature DummyInsideShopping for branches inside shopping
-    df['DummyInsideShopping'] = random.choices(population = shopping, weights = prob_shopping, k = n)
-    # array for probability on branches localized on prime zone
-    primezone = [1,0]
-    # probability of dummy = 1 for branches localized on prime zones
-    p = dpdummy[(dpdummy['ClusterName'] == cluster) & 
-                (dpdummy['Features'] == 'DummyPrimeZone')]['Probability'].values[0]
-    # probability array
-    prob_primezone = [p,1-p]
-    # creates feature DummyPrimeZone for branches localized on prime zones
-    df['DummyPrimeZone']  = random.choices(population = primezone, weights = prob_primezone, k = n)
-    #
+
+def read_parameters(data_dir: Path = DATA, *, profile: str = "thesis"):
+    """Load parameters without relying on Excel or modifying historical values."""
+    dummy = pd.read_csv(data_dir / "deparas__dummy.csv", float_precision="round_trip")
+    if profile == "legacy":
+        return CreatesDFDP(k=0.15), CreatesDFStateProba(), dummy
+    if profile != "thesis":
+        raise ValueError(f"Unknown generation profile: {profile}")
+    return (
+        pd.read_csv(data_dir / "deparas__ProbFeatures.csv", float_precision="round_trip"),
+        pd.read_csv(data_dir / "deparas__state.csv", float_precision="round_trip"),
+        dummy,
+    )
+
+
+def create_cluster(dp: pd.DataFrame, cluster: str, dpuf: pd.DataFrame,
+                   dpdummy: pd.DataFrame, n: int) -> pd.DataFrame:
+    """Port of CreateCluster; preserve reverse feature order and RNG call order."""
+    parameters = dp[dp["ClusterName"] == cluster]
+    names = list(parameters.Features)
+    means = list(parameters.Mean)
+    deviations = list(parameters.Std)
+    m = len(names)
+    if m != 51:
+        raise ValueError(f"{cluster}: expected 51 features; got {m}")
+    df = pd.DataFrame({"id": np.arange(1, n + 1)})
+    df["id"] = df["id"].astype(int).apply(lambda x: "{0:0>4}".format(x)).astype(str)
+    df["ClusterName"] = parameters["ClusterName"].unique()[0]
+    df["IdBranch"] = df["ClusterName"] + "_" + df["id"]
+    for k in range(m):
+        i = m - k - 1
+        values = np.round(np.random.normal(means[i], deviations[i], n), 0).astype(int)
+        df = df.join(pd.DataFrame({names[i]: values}))
+    for feature in ("NumberManagerBusinessCapacity",
+                    "NumberManagerPersonalCapacity", "NumberTellerCapacity"):
+        df.loc[df[feature] <= 0, feature] = 1
+    df["State"] = random.choices(
+        population=list(dpuf.State.unique()),
+        weights=list(dpuf.Apriori.unique()),
+        k=n,
+    )
+    for feature in ("DummyInsideShopping", "DummyPrimeZone"):
+        p = dpdummy[
+            (dpdummy["ClusterName"] == cluster) & (dpdummy["Features"] == feature)
+        ]["Probability"].values[0]
+        df[feature] = random.choices(population=[1, 0], weights=[p, 1-p], k=n)
     return df
 
-def run(*, workbook: Path = ROOT / "data" / "deparas.xlsx",
-        output: Path = ROOT / "assets" / "dataset.csv",
-        seed: int | None = None) -> pd.DataFrame:
-    """Reproduce the original notebook's generation steps and persist its DataFrame."""
+
+def generate_dataset(dp: pd.DataFrame, dpuf: pd.DataFrame,
+                     dpdummy: pd.DataFrame) -> pd.DataFrame:
+    frames = [create_cluster(dp, name, dpuf, dpdummy, n) for name, n in COUNTS]
+    return pd.concat(frames).reset_index().drop(columns="index")
+
+
+def run(*, data_dir: Path = DATA,
+        output: Path = ASSETS / "dataset.csv",
+        seed: int | None = 42, profile: str = "thesis") -> pd.DataFrame:
+    """Generate and persist the only input dataset used by stages 02 and 03."""
+    if not output.parent.is_dir():
+        raise FileNotFoundError(f"Output directory must exist: {output.parent}")
     if seed is not None:
         np.random.seed(seed)
         random.seed(seed)
-    #
-    dpuf = CreatesDFStateProba()
-    #
-    dp = CreatesDFDP(k = 0.15)
-    #
-    dpdummy = pd.read_excel(workbook, sheet_name='dummy')
-    #
-    df1 = CreateCluster(dp,'c1',dpuf,dpdummy,2500)
-    df2 = CreateCluster(dp,'c2',dpuf,dpdummy,800)
-    df3 = CreateCluster(dp,'c3',dpuf,dpdummy,700)
-    df4 = CreateCluster(dp,'c4',dpuf,dpdummy,400)
-    df5 = CreateCluster(dp,'c5',dpuf,dpdummy,300)
-    df6 = CreateCluster(dp,'c6',dpuf,dpdummy,500)
-    df = pd.concat([df1,df2,df3,df4,df5,df6]).reset_index().drop(columns = 'index')
-    if not output.parent.is_dir():
-        raise FileNotFoundError(f"Output directory must exist: {output.parent}")
+    df = generate_dataset(*read_parameters(data_dir, profile=profile))
     df.to_csv(output, index=False)
+    print(f"stage01: {len(df)} rows, {len(df.columns)} columns, "
+          f"profile={profile}, seed={seed} -> {output}")
     return df
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workbook", type=Path, default=ROOT / "data" / "deparas.xlsx")
-    parser.add_argument("--output", type=Path, default=ROOT / "assets" / "dataset.csv")
-    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--data-dir", type=Path, default=DATA)
+    parser.add_argument("--output", type=Path, default=ASSETS / "dataset.csv")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--profile", choices=("thesis", "legacy"), default="thesis")
     args = parser.parse_args()
-    df = run(workbook=args.workbook, output=args.output, seed=args.seed)
-    print(f"stage01: {len(df)} rows, {len(df.columns)} columns -> {args.output}")
+    run(data_dir=args.data_dir, output=args.output, seed=args.seed, profile=args.profile)
 
 
 if __name__ == "__main__":

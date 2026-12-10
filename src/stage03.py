@@ -1,6 +1,9 @@
-"""Stage 03 — execute the original cluster_analysis notebook as Python."""
+"""Stage 03 — run clustering and thesis analyses on the stage01 dataset."""
 
-from cluster_analysis import main, run
+if __package__:
+    from .cluster_analysis import main, run
+else:
+    from cluster_analysis import main, run
 
 if __name__ == "__main__":
     main()

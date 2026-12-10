@@ -25,14 +25,11 @@ def save_plot(name: str) -> None:
 
 
 def run(dataset: Path = ROOT / "assets" / "dataset.csv") -> None:
-    """Read stage01 CSV or a legacy Excel workbook, without touching source files."""
+    """Read the stage01 CSV, without touching historical source files."""
     for directory in (TABLES, FIGURES):
         if not directory.is_dir():
             raise FileNotFoundError(f"Provision the output directory first: {directory}")
-    if dataset.suffix.lower() in (".xlsx", ".xls"):
-        df = pd.read_excel(dataset, sheet_name=0, dtype={"id": str})
-    else:
-        df = pd.read_csv(dataset, dtype={"id": str})
+    df = pd.read_csv(dataset, dtype={"id": str}, float_precision="round_trip")
     numerical = df.select_dtypes(include="number")
     if numerical.empty:
         raise ValueError("The input contains no numerical features.")
