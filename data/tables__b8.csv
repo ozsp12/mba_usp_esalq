@@ -1,0 +1,48 @@
+,,,,,,,,,
+,,,Nome,Características,,,,,
+,,Cluster 1,"Agências grandes de alto padrão, alto potencial, alto fluxo","Alto potencial de negócios
+Alto risco de crédito
+Alta rentabilidade
+clientes investidores de grande porte
+Alto volume de transações
+Alto fluxo de transações",,,,,
+,,Cluster 2,Agências grandes de baixo padrão e alto potencial,"Alto potencial de negócios
+Alto risco de crédito
+Alta rentabilidade
+clientes investidores de grande porte
+Alto volume de transações
+Alto fluxo de transações",,,,,
+,,Cluster 3,Agências de médio tamanho baixo padrão e baixo potencial,"Alto potencial de negócios
+Alto risco de crédito
+Alta rentabilidade
+clientes investidores de grande porte
+Alto volume de transações
+Alto fluxo de transações",,,,,
+,,Cluster 4,Agências medianas,"Médio potencial de negócios
+Médio risco de crédito
+Média rentabilidade
+clientes investidores de médio porte
+Médio volume de transações
+Médio fluxo de transações",,,,,
+,,Cluster 5,Agências pequenas de baixo padrão e baixo potencial,"Alto potencial de negócios
+Alto risco de crédito
+Alta rentabilidade
+clientes investidores de grande porte
+Alto volume de transações
+Alto fluxo de transações",,,,,
+,,Cluster 6,Agências grandes de médio padrão e baixo potencial,"Alto potencial de negócios
+Alto risco de crédito
+Alta rentabilidade
+clientes investidores de grande porte
+Alto volume de transações
+Alto fluxo de transações",,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,Business Potential,Credit,Financial Health,Investment,Size,Transaction Value,Transaction Volume
+,,Cluster 1,1.369108306884016,1.3264212172854148,1.2927564440527461,1.4487875578077289,1.2857601926984215,1.3438839450701272,1.3918669251065763
+,,Cluster 2,1.3752238742882483,1.3257729328577701,1.0891232006708023,0.7266502299754023,1.247787799766876,1.1528098486880403,1.3841500677277137
+,,Cluster 3,0.85941882172823147,0.83530336310656295,0.86292400164455185,0.91151037934620704,0.8047571558182024,0.84474881076444042,0.86724828085898265
+,,Cluster 4,1.0324163039411931,0.99784571254470789,0.96865799860846791,1.0891855436446485,0.91362917558190238,1.0204919223136844,1.0427697141490702
+,,Cluster 5,0.67635535428892424,0.6652611168128082,0.65135752502557398,0.72838970438634476,0.55133028166631737,0.67793118222501814,0.69222150374255409
+,,Cluster 6,0.68747733886938656,0.84939565739273593,1.1351808299978581,1.0954765848396681,1.196735394468281,0.9601342909386904,0.62174350841510284

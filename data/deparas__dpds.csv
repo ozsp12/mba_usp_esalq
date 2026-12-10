@@ -1,0 +1,52 @@
+Features,VeryLowMean,LowMean,AverageMean,HighMean,VeryHighMean,VeryLowStd,LowStd,AverageStd,HighStd,VeryHighStd,FeatureType,FeatureSubType,FeatureDescription
+NumberTellerCapacity,2,4,5,6,8,0,1,1,1,2,Profile,PersonnelCapacity,Total amount of working tellers (capacity)
+NumberManagerPersonalCapacity,1,2,2,2,3,0,0,0.1,0,0,Profile,PersonnelCapacity,Total amount of working managers for personal accounts (capacity)
+NumberManagerBusinessCapacity,1,2,2,2,3,0,0,0.1,0,0,Profile,PersonnelCapacity,Total amount of working managers for business accounts (capacity)
+NumberATM,3,5,6,7,10,0,1,1,1,2,Profile,OperationalCapacity,Anual Average amount of ATM
+NumberPersonalClientsTierA,450,800,1000,1200,1600,90,160,200,240,320,QuantitativeFeatures,ClientVolume,Total number of personal accounts for tier A
+NumberPersonalClientsTierB,900,1600,2000,2400,3200,113,200,250,300,400,QuantitativeFeatures,ClientVolume,Total number of personal accounts for tier B
+NumberPersonalClientsTierC,1125,2000,2500,3000,4000,135,240,300,360,480,QuantitativeFeatures,ClientVolume,Total number of personal accounts for tier C
+NumberPersonalClientsTierD,1575,2800,3500,4200,5600,158,280,350,420,560,QuantitativeFeatures,ClientVolume,Total number of personal accounts for tier D
+NumberINSSClients,450,800,1000,1200,1600,45,80,100,120,160,QuantitativeFeatures,ClientVolume,Total number of INSS accounts
+NumberSalaryAccounts,563,1000,1250,1500,2000,68,120,150,180,240,QuantitativeFeatures,ClientVolume,Total number of salary accounts
+NBusinessClientsTierA,34,60,75,90,120,2,4,5,6,8,QuantitativeFeatures,ClientVolume,
+NBusinessClientsTierB,99,176,220,264,352,9,16,20,24,32,QuantitativeFeatures,ClientVolume,
+NBusinessClientsTierC,203,360,450,540,720,18,32,40,48,64,QuantitativeFeatures,ClientVolume,
+NBusinessClientsTierD,383,680,850,1020,1360,45,80,100,120,160,QuantitativeFeatures,ClientVolume,
+AvgMonthlyIncomePersonalClientTierA,2025,3600,4500,5400,7200,135,240,300,360,480,QuantitativeFeatures,ClientProfile,
+AvgMonthlyIncomePersonalClientTierB,1350,2400,3000,3600,4800,135,240,300,360,480,QuantitativeFeatures,ClientProfile,
+AvgMonthlyIncomePersonalClientTierC,1013,1800,2250,2700,3600,135,240,300,360,480,QuantitativeFeatures,ClientProfile,
+AvgMonthlyIncomePersonalClientTierD,788,1400,1750,2100,2800,158,280,350,420,560,QuantitativeFeatures,ClientProfile,
+AvgMonthlyINSSBenefitsAmount,878,1560,1950,2340,3120,158,280,350,420,560,QuantitativeFeatures,ClientProfile,
+AvgMonthlySalaryValue,1260,2240,2800,3360,4480,135,240,300,360,480,QuantitativeFeatures,ClientProfile,
+AvgMonthlyEBITDABusinessClientTierA,225000,400000,500000,600000,800000,22500,40000,50000,60000,80000,QuantitativeFeatures,ClientProfile,
+AvgMonthlyEBITDABusinessClientTierB,144000,256000,320000,384000,512000,29250,52000,65000,78000,104000,QuantitativeFeatures,ClientProfile,
+AvgMonthlyEBITDABusinessClientTierC,67500,120000,150000,180000,240000,20250,36000,45000,54000,72000,QuantitativeFeatures,ClientProfile,
+AvgMonthlyEBITDABusinessClientTierD,39600,70400,88000,105600,140800,2250,4000,5000,6000,8000,QuantitativeFeatures,ClientProfile,
+BranchSizeSquareMeters,225,400,500,600,800,23,40,50,60,80,QuantitativeFeatures,Size,
+AvgMonthlyATMPaymentsTransactions,11250,20000,25000,30000,40000,1125,2000,2500,3000,4000,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyATMWithdrawTransactions,9000,16000,20000,24000,32000,900,1600,2000,2400,3200,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyATMTransferTransactions,6750,12000,15000,18000,24000,675,1200,1500,1800,2400,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyATMDepositTransactions,8550,15200,19000,22800,30400,855,1520,1900,2280,3040,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyATMTransactions,35550,63200,79000,94800,126400,3555,6320,7900,9480,12640,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyTellerPaymentsTransactions,9000,16000,20000,24000,32000,900,1600,2000,2400,3200,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyTellerWithdrawTransactions,8100,14400,18000,21600,28800,810,1440,1800,2160,2880,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyTellerTransferTransactions,6750,12000,15000,18000,24000,675,1200,1500,1800,2400,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyTellerDepositTransactions,11250,20000,25000,30000,40000,1125,2000,2500,3000,4000,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyTellerTransactions,35100,62400,78000,93600,124800,3510,6240,7800,9360,12480,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyManagerPersonalLoanTransactions,90,160,200,240,320,9,16,20,24,32,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyManagerBusinessLoanTransactions,135,240,300,360,480,14,24,30,36,48,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyManagerPersonalInvestmentTransactions,45,80,100,120,160,5,8,10,12,16,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyManagerBusinessInvestmentTransactions,68,120,150,180,240,7,12,15,18,24,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyManagerTransactions,338,600,750,900,1200,34,60,75,90,120,QuantitativeFeatures,TransactionVolume,
+AvgMonthlyRevenueThousands,247500,440000,550000,660000,880000,24750,44000,55000,66000,88000,QuantitativeFeatures,BranchPerformance,
+AvgMonthlyOperationalCostThousands,67500,120000,150000,180000,240000,6750,12000,15000,18000,24000,QuantitativeFeatures,BranchPerformance,
+AvgMonthlyOperationalLossThousands,22500,40000,50000,60000,80000,2250,4000,5000,6000,8000,QuantitativeFeatures,BranchPerformance,
+AvgMontlhyEBITDA,157500,280000,350000,420000,560000,15750,28000,35000,42000,56000,QuantitativeFeatures,BranchPerformance,
+AvgMonthlySavingsAccountDeposit,248,440,550,660,880,25,44,55,66,88,QuantitativeFeatures,BranchPerformance,
+AvgMonthlyPersonalLoanAmount,506,900,1125,1350,1800,51,90,112.5,135,180,QuantitativeFeatures,BranchPerformance,
+AvgMonthlyBusinessLoanAmount,11250,20000,25000,30000,40000,1125,2000,2500,3000,4000,QuantitativeFeatures,BranchPerformance,
+AvgMonthlyPersonalCreditCardPaymentAmount,360,640,800,960,1280,36,64,80,96,128,QuantitativeFeatures,BranchPerformance,
+AvgMonthlyBusinessCreditCardPaymentAmount,2250,4000,5000,6000,8000,225,400,500,600,800,QuantitativeFeatures,BranchPerformance,
+AvgMonthlyPersonalInvestmentsAmount,540,960,1200,1440,1920,54,96,120,144,192,QuantitativeFeatures,BranchPerformance,
+AvgMonthlyBusinessInvestmentsAmount,4500,8000,10000,12000,16000,450,800,1000,1200,1600,QuantitativeFeatures,BranchPerformance,

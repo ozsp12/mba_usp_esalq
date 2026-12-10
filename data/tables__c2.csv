@@ -1,0 +1,54 @@
+Feature Grouping,Features,Description
+BusinessPotential,AvgMonthlyIncomePersonalClientTierA, valor médio de renda mensal de clientes do tier A
+BusinessPotential,AvgMonthlyIncomePersonalClientTierB, valor médio de renda mensal de clientes tier B
+BusinessPotential,AvgMonthlyIncomePersonalClientTierC, valor médio de renda mensal de clientes tier C
+BusinessPotential,AvgMonthlyIncomePersonalClientTierD, valor médio de renda mensal de clientes tier D
+BusinessPotential,AvgMonthlyINSSBenefitsAmount, valor médio do benefício recebido por clientes INSS
+BusinessPotential,AvgMonthlySalaryValue, valor médio da renda mensal de clientes pessoa física
+BusinessPotential,AvgMonthlyEBITDABusinessClientTierA, faturamento mensal pessoa jurídica do tier A
+BusinessPotential,AvgMonthlyEBITDABusinessClientTierB, faturamento mensal pessoa jurídica do tier B
+BusinessPotential,AvgMonthlyEBITDABusinessClientTierC, faturamento mensal pessoa jurídica do tier C
+BusinessPotential,AvgMonthlyEBITDABusinessClientTierD, faturamento mensal pessoa jurídica do tier D
+Credit,AvgMonthlyManagerPersonalLoanTransactions, quantidade média mensal de transações do tipo empréstimo realizadas por gerentes de pessoa física da agência
+Credit,AvgMonthlyManagerBusinessLoanTransactions, quantidade média mensal de transações do tipo empréstimos realizadas por gerentes de pessoa jurídica da agência
+Credit,AvgMonthlyPersonalCreditCardPaymentAmount, valor médio mensal do valor de pagamento de faturas mensais de cartão de crédito por contas corrente pessoa física
+Credit,AvgMonthlyBusinessCreditCardPaymentAmount, valor médio mensal do valor de pagamento de faturas mensais de cartão de crédito por contas corrente pessoa jurídica
+Dummy,DummyInsideShopping," dummy se a agência está presente em um shopping (1 se estiver dentro de um shopping, 0 se não estiver dentro de um shopping)"
+Dummy,DummyPrimeZone," dummy se a agência se encontra em um bairro classe A (1 se estiver localizada em um bairro classe A, 0 se não estiver localizada em um bairro classe A)"
+FinancialHealth,AvgMonthlyRevenueThousands, quantidade média mensal do total do faturamento bruto mensal da agência (x1000)
+FinancialHealth,AvgMonthlyOperationalCostThousands, quantidade média mensal do total de custo operacional mensal da agência (x1000)
+FinancialHealth,AvgMonthlyOperationalLossThousands, quantidade média mensal do total de custo por perda operacional mensal da agência (x1000)
+FinancialHealth,AvgMontlhyEBITDA, EBITDA médio mensal da agência
+Investment,AvgMonthlyManagerPersonalInvestmentTransactions, quantidade média mensal de transações do tipo investimento realizadas por gerente de pessoa física da agência
+Investment,AvgMonthlyManagerBusinessInvestmentTransactions, quantidade média mensal de transações do tipo investimento realizadas por gerente pessoa jurídica da agência
+Size,NumberTellerCapacity, número de caixas humanos da agência
+Size,NumberManagerPersonalCapacity, número de gerentes que atendem pessoa física
+Size,NumberManagerBusinessCapacity, número de gerentes que atendem pessoa jurídica
+Size,NumberATM, número de caixas eletrônicos
+Size,NumberPersonalClientsTierA, número total de clientes pessoa física do tier A
+Size,NumberPersonalClientsTierB, número total de clientes pessoa física do tier B
+Size,NumberPersonalClientsTierC, número total de clientes pessoa física do tier C
+Size,NumberPersonalClientsTierD, número total de clientes pessoa física do tier D
+Size,NumberINSSClients, número de clientes INSS
+Size,NumberSalaryAccounts, número total de clientes com conta salário
+Size,NBusinessClientsTierA, número de contas pessoa jurídica do tier A
+Size,NBusinessClientsTierB, número de contas pessoa jurídica do tier B
+Size,NBusinessClientsTierC, número de contas pessoa jurídica do tier C
+Size,NBusinessClientsTierD, número de contas pessoa jurídica do tier D
+Size,BranchSizeSquareMeters, tamanho da agência em metros quadrados
+TransactionValue,AvgMonthlySavingsAccountDeposit, valor médio mensal de valores depositados por conta poupança pessoa física da agência
+TransactionValue,AvgMonthlyPersonalLoanAmount, valor médio mensal de valores de empréstimo mensal tomados por conta corrente pessoa física da agência
+TransactionValue,AvgMonthlyBusinessLoanAmount, valor médio mensal de valores de empréstimos mensal tomados por conta corrente pessoa jurídica da agência
+TransactionValue,AvgMonthlyPersonalInvestmentsAmount, valor médio mensal de volume aplicado em investimentos por conta corrente pessoa física da agência
+TransactionValue,AvgMonthlyBusinessInvestmentsAmount, valor médio mensal de volume aplicado em investimentos por conta corrente pessoa jurídica da agência
+TransactionVolume,AvgMonthlyATMPaymentsTransactions, quantidade média mensal de transações do tipo pagamento realizados por caixa eletrônico na agência
+TransactionVolume,AvgMonthlyATMWithdrawTransactions, quantidade média mensal de transações do tipo retirada/recebimentos realizados por caixa eletrônico na agência
+TransactionVolume,AvgMonthlyATMTransferTransactions, quantidade média mensal de transações do tipo transferências realizados por caixa eletrônico na agência
+TransactionVolume,AvgMonthlyATMDepositTransactions, quantidade média mensal de transações do tipo depósito bancário por caixa eletrônico realizados na agência
+TransactionVolume,AvgMonthlyATMTransactions, quantidade média mensal de transações realizadas por caixa eletrônico da agência
+TransactionVolume,AvgMonthlyTellerPaymentsTransactions, quantidade média mensal de transações do tipo pagamento realizados por caixa humano da agência
+TransactionVolume,AvgMonthlyTellerWithdrawTransactions, quantidade média mensal de transações do tipo retirada realizados por caixa humano da agência
+TransactionVolume,AvgMonthlyTellerTransferTransactions, quantidade média mensal de transações do tipo transferência realizadas por caixa humano da agência
+TransactionVolume,AvgMonthlyTellerDepositTransactions, quantidade média mensal de transações do tipo depósito bancário realizados por caixa humano da agência
+TransactionVolume,AvgMonthlyTellerTransactions, quantidade média mensal de transações totais realizadas por caixa humano da agência
+TransactionVolume,AvgMonthlyManagerTransactions, quantidade média mensal do total de transações realizadas por gerente (pessoa física ou jurídica) da agência

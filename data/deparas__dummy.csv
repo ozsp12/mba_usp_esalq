@@ -1,0 +1,13 @@
+ClusterName,FeatureType,FeatureSubType,Features,Probability
+c1,Profile,Location,DummyInsideShopping,0.1
+c2,Profile,Location,DummyInsideShopping,0.1
+c3,Profile,Location,DummyInsideShopping,0.1
+c4,Profile,Location,DummyInsideShopping,0.1
+c5,Profile,Location,DummyInsideShopping,0.1
+c6,Profile,Location,DummyInsideShopping,0.1
+c1,Profile,Location,DummyPrimeZone,0.7
+c2,Profile,Location,DummyPrimeZone,0.7
+c3,Profile,Location,DummyPrimeZone,0.7
+c4,Profile,Location,DummyPrimeZone,0.7
+c5,Profile,Location,DummyPrimeZone,0.7
+c6,Profile,Location,DummyPrimeZone,0.7
