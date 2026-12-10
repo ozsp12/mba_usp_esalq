@@ -6,7 +6,7 @@ All worksheet cell values were verified before migration, including the cached
 values of 6,771 formula cells. Original workbook formulas, formatting and pivot
 interactivity are not stored in CSV; the exported values and worksheet layout
 (including blank cells and multi-row headers) are retained. The Excel originals
-remain available in the repository history at commit `4edc722`.
+remain available in the repository history. [Historical workbooks](https://github.com/ozsp12/mba_usp_esalq/tree/4e40d6ffbe8395d0f897e3c13b0f69609e1b784a/data)
 
 Only three parameter files are read by the default pipeline:
 `deparas__ProbFeatures.csv`, `deparas__state.csv` and `deparas__dummy.csv`.

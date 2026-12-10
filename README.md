@@ -8,9 +8,9 @@ The project presents a clustering-based methodology for reducing the analytical 
 
 The resulting clusters exhibit low within-cluster dispersion and clear differences between clusters. All data used in the analysis are synthetic. They were generated from statistical distributions calibrated with real retail-banking data to prevent the disclosure of confidential or personal information and to comply with Brazil's General Data Protection Law (Lei Geral de Proteção de Dados, LGPD).
 
-## Reproduce the analysis
+## Reproduce the capstone analysis
 
-From the repository root, install the dependencies and run the three Python stages in order.
+From the repository root, install the dependencies and run the three Python scripts in order to reproduce the capstone analysis.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -21,24 +21,17 @@ python src/stage03.py
 
 | Stage | Operation | Outputs |
 | --- | --- | --- |
-| [01](src/stage01.py) | Generate 5,200 synthetic branch records from CSV parameters using seed 42. | [Synthetic dataset](assets/dataset.csv) |
-| [02](src/stage02.py) | Summarize the stage 01 dataset with descriptive statistics, distributions, and Pearson correlations. | [Exploratory tables](assets/tables_eda/) and [figures](assets/figures_eda/) |
-| [03](src/stage03.py) | Fit six K-means clusters on min–max-scaled numerical features from the stage 01 dataset. Export the fitted labels and supporting analyses. | [Labeled dataset](assets/cluster_analysis_dataset.csv), [thesis tables](assets/tables_thesis/), and [figures](assets/figures_thesis/) |
+| [`stage01.py`](src/stage01.py) | Generate 5,200 synthetic branch records from CSV parameters using seed 42. | [Synthetic dataset](assets/dataset.csv) |
+| [`stage02.py`](src/stage02.py) | Summarize the stage 01 dataset with descriptive statistics, distributions, and Pearson correlations. | [Exploratory tables](assets/tables_eda/) and [figures](assets/figures_eda/) |
+| [`stage03.py`](src/stage03.py) | Fit six K-means clusters on min–max-scaled numerical features from the stage 01 dataset. Export the fitted labels and supporting analyses. | [Labeled dataset](assets/cluster_analysis_dataset.csv), [thesis tables](assets/tables_thesis/), and [figures](assets/figures_thesis/) |
 
 The migration was validated with Python 3.11 against the previous Excel-based implementation. The checks covered both generation profiles, fitted cluster labels, dispersion tables, and K-means inertia. [Validation run](https://github.com/ozsp12/mba_usp_esalq/actions/runs/48447731144)
 
 ## Data and outputs
 
-The four original workbooks were exported as 31 CSV files in `assets/data/`. The data guide identifies the three parameter files used by the pipeline and describes each historical worksheet export. The workbooks are available in the repository history. [Data guide](assets/data/README.md) · [Historical workbooks](https://github.com/ozsp12/mba_usp_esalq/tree/4edc722640a604df2f27e97c39cbe8d608150bcb/data)
+The four original workbooks were exported as 31 CSV files in `assets/data/`. The data guide identifies the three parameter files used by the pipeline and describes each historical worksheet export. The workbooks are available in the repository history. [Data guide](assets/data/README.md) · [Historical workbooks](https://github.com/ozsp12/mba_usp_esalq/tree/4e40d6ffbe8395d0f897e3c13b0f69609e1b784a/data)
 
 The assets guide catalogs the generated CSV tables and PNG figures and documents the alternative fixed-parameter generation profile. [Assets guide](assets/README.md)
-
-## Historical notebooks
-
-The notebooks preserve the original data-generation and clustering analyses and reference Excel inputs from the original environment.
-
-- Synthetic data generation. [`create_dataframes.ipynb`](notebooks/create_dataframes.ipynb)
-- K-means, statistical analyses, and visualizations. [`cluster_analysis.ipynb`](notebooks/cluster_analysis.ipynb)
 
 ## Thesis and presentation
 

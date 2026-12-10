@@ -2,8 +2,7 @@
 
 This directory contains the inputs and results of the three-stage synthetic
 bank-branch clustering experiment. All figures are PNG and all datasets and
-tables are CSV. The source notebooks and thesis are retained separately as
-historical records.
+tables are CSV.
 
 | Path | Contents |
 |---|---|
@@ -34,10 +33,9 @@ MinMaxScaler and six-cluster KMeans configuration (random initialization,
 analysis uses the raw numerical features and an explicit seed. All output
 directories already exist in the repository; none are created at runtime.
 
-To reproduce the alternative fixed-parameter generator in
-`create_dataframes.ipynb`, run `python src/stage01.py --profile legacy`.
-Then rerun stages 02 and 03. The default outputs correspond to the thesis
-profile, not this alternative mode.
+For the fixed-parameter generation profile, run
+`python src/stage01.py --profile legacy` and then rerun stages 02 and 03.
+The default outputs use the thesis profile.
 
 The historical worksheet exports are frozen values from the original research.
 They need not equal new synthetic samples generated with a fixed seed. The
@@ -47,8 +45,3 @@ means; they are not a reproduction of every manual spreadsheet formula.
 compatibility with the earlier output paths. The existing
 `tables_thesis/historical_cluster_crosswalk.csv` is a frozen crosswalk from
 the earlier historical-workbook analysis, not a result of the current pipeline.
-
-The notebooks are no longer runtime dependencies. Their generation methods and
-executed clustering analyses are implemented in the Python modules; original
-notebook formatting, execution state and historical Excel results remain
-separate from the reproducible pipeline.
