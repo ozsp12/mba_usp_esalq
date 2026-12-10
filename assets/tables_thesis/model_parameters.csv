@@ -1,2 +1,2 @@
-n_clusters,seed,n_init,scaler,inertia,n_branches,n_features
-6,42,10,standard,84072.90246233379,5200,51
+source_dataset,n_samples,n_features,n_clusters,init,n_init,max_iter,kmeans_random_state,elbow_seed,preprocessor,inertia
+dataset.csv,5200,51,6,random,10,300,42,42,MinMaxScaler,2096.8408972625325
