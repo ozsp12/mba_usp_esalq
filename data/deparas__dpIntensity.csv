@@ -1,0 +1,11 @@
+Intensity,DpIntensity,Position
+1,VeryLowMean,2
+2,LowMean,3
+3,AverageMean,4
+4,HighMean,5
+5,VeryHighMean,6
+1,VeryLowStd,7
+2,LowStd,8
+3,AverageStd,9
+4,HighStd,10
+5,VeryHighStd,11
