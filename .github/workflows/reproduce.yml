@@ -1,0 +1,52 @@
+name: Reproduce synthetic-banking experiment
+on:
+  push:
+    branches: [restructure-2026]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          path: candidate
+      - name: Checkout 2023 baseline
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install fixed dependencies
+        run: python -m pip install -r candidate/requirements.txt
+      - name: Reproduce original stages
+        run: |
+          python baseline/src/stage01.py
+          python baseline/src/stage02.py
+          python baseline/src/stage03.py
+      - name: Reproduce relocated stages
+        run: |
+          python candidate/src/stage01_generate.py
+          python candidate/src/stage02_explore.py
+          python candidate/src/stage03_cluster.py
+      - name: Verify all CSV checksums
+        run: python candidate/tests/check_reproduction.py baseline candidate
+      - name: Verify README local links
+        run: python candidate/tests/check_readme_links.py
+      - name: Audit archived research tables and cluster count
+        run: python candidate/src/stage04_audit.py
+      - name: Preserve checksum manifest and audit tables
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-reproduction
+          path: |
+            candidate/tests/expected_checksums.txt
+            candidate/outputs/audit/tables/*.csv
+            candidate/outputs/audit/figures/*.png
+          if-no-files-found: ignore

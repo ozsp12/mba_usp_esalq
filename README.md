@@ -1,64 +1,38 @@
 # Retail Bank Branch Clustering
+A reproducible research project associated with the **MBA in Data Science and Analytics** at the University of São Paulo's Luiz de Queiroz College of Agriculture (USP/ESALQ). The 2023 study, supervised by Thiago Gentil Ramires, examines grouping 5,200 synthetic retail-bank branches into six comparable operational profiles. The later research-book edition evaluates reproducibility, preprocessing, validation criteria and accounting consistency.
 
-This repository contains the capstone project developed for the MBA in Big Data and Analytics at USP/ESALQ.
+The six groups are a *design-based partition* of a synthetic dataset. Their managerial interpretation is conditional on data quality and the selected objective. The data are synthetic and were generated using statistical parameters; their synthetic status alone does not demonstrate compliance with privacy or banking-secrecy obligations.
 
-## Project overview
-
-The project presents a clustering-based methodology for reducing the analytical complexity of retail banking networks. The K-means algorithm is used to group thousands of bank branches into six comparable clusters. Branches assigned to the same cluster share similar behavioral and operational characteristics and can therefore be evaluated against comparable performance targets.
-
-The resulting clusters exhibit low within-cluster dispersion and clear differences between clusters. All data used in the analysis are synthetic. They were generated from statistical distributions calibrated with real retail-banking data to prevent the disclosure of confidential or personal information and to comply with Brazil's General Data Protection Law (Lei Geral de Proteção de Dados, LGPD).
-
-## Reproduce the capstone analysis
-
-From the repository root, install the dependencies and run the three Python scripts in order to reproduce the capstone analysis.
-
+## Reproduction
 ```bash
 python -m pip install -r requirements.txt
-python src/stage01.py
-python src/stage02.py
-python src/stage03.py
+python src/stage01_generate.py
+python src/stage02_explore.py
+python src/stage03_cluster.py
+python src/stage04_audit.py
 ```
+Alternatively use `conda env create -f environment.yml && conda activate mba-bank-clustering`.
 
-| Stage | Operation | Outputs |
+| Stage | Scientific operation | Output |
 | --- | --- | --- |
-| [`stage01.py`](src/stage01.py) | Generate 5,200 synthetic branch records from CSV parameters using seed 42. | [Synthetic dataset](assets/dataset.csv) |
-| [`stage02.py`](src/stage02.py) | Summarize the stage 01 dataset with descriptive statistics, distributions, and Pearson correlations. | [Exploratory tables](assets/tables_eda/) and [figures](assets/figures_eda/) |
-| [`stage03.py`](src/stage03.py) | Fit six K-means clusters on min–max-scaled numerical features from the stage 01 dataset. Export the fitted labels and supporting analyses. | [Labeled dataset](assets/cluster_analysis_dataset.csv), [thesis tables](assets/tables_thesis/), and [figures](assets/figures_thesis/) |
+| [Generate](src/stage01_generate.py) | Sample 5,200 synthetic branches using the archived parameters and seed 42. | [Generated dataset](outputs/dataset.csv) |
+| [Explore](src/stage02_explore.py) | Describe distributions, completeness and correlation structure. | [Exploratory tables](outputs/eda/tables/) and [figures](outputs/eda/figures/) |
+| [Cluster](src/stage03_cluster.py) | Min–max scaling, six-cluster K-means (random initialization, ten restarts, 300 iterations, seed 42). | [Clustered data](outputs/clustered_dataset.csv), [tables](outputs/clustering/tables/) and [figures](outputs/clustering/figures/) |
+| [Audit](src/stage04_audit.py) | Compare archival summaries; test geography, label recovery and selection of K on the archived labeled dataset. | [Audit tables](outputs/audit/tables/) and [figures](outputs/audit/figures/) |
 
-The migration was validated with Python 3.11 against the previous Excel-based implementation. The checks covered both generation profiles, fitted cluster labels, dispersion tables, and K-means inertia. [Validation run](https://github.com/ozsp12/mba_usp_esalq/actions/runs/48447731144)
+## Provenance and published tables
+The frozen workbook exports are under [data/historical/](data/historical/README.md); the three generator inputs are in [data/parameters/](data/parameters/). The 2023 manuscripts and presentation are preserved in [thesis_portuguese/](thesis_portuguese/README.md). The extended English research book is in [thesis_english/](thesis_english/README.md).
 
-## Data and outputs
+| Research-book item | Verified historical correspondence |
+| --- | --- |
+| Feature-level means (Table 5.3 / underlying Table 5.6) | [table_dispersion__a1.csv](data/historical/table_dispersion__a1.csv), [tables__c1.csv](data/historical/tables__c1.csv) |
+| Within-cluster standard deviation/mean (Table 5.1) | [table_dispersion__a3.csv](data/historical/table_dispersion__a3.csv), [tables__a3.csv](data/historical/tables__a3.csv) |
+| Historical standardized cluster profiles | [tables__b5.csv](data/historical/tables__b5.csv) |
+| State-by-cluster tabulations | [tables__b10.csv](data/historical/tables__b10.csv) |
+| Archived labeled 5,200-branch dataset | [cluster_analysis__Sheet1.csv](data/historical/cluster_analysis__Sheet1.csv) |
+| Clustered output regenerated by Python | [clustered_dataset.csv](outputs/clustered_dataset.csv) |
 
-The four original workbooks were exported as 31 CSV files in `assets/data/`. The data guide identifies the three parameter files used by the pipeline and describes each historical worksheet export. The workbooks are available in the repository history. [Data guide](assets/data/README.md) · [Historical workbooks](https://github.com/ozsp12/mba_usp_esalq/tree/4e40d6ffbe8395d0f897e3c13b0f69609e1b784a/data)
+The archives are distinct from regenerated outputs and may differ because they derive from distinct draws of the synthetic generator. The exported historical workbooks remain accessible in [commit 4e40d6f](https://github.com/ozsp12/mba_usp_esalq/tree/4e40d6ffbe8395d0f897e3c13b0f69609e1b784a/data). This project has no license granting general reuse or redistribution.
 
-The assets guide catalogs the generated CSV tables and PNG figures and documents the alternative fixed-parameter generation profile. [Assets guide](assets/README.md)
-
-## Thesis and presentation
-
-The [`thesis/`](thesis/) directory contains the final manuscript in DOCX and PDF formats, the original capstone proposal, and the defense presentation in PPTX and PDF formats.
-
-## References
-
-The complete bibliography is available in [`REFERENCES.md`](REFERENCES.md). It includes the foundational K-means paper, studies of clustering in banking, locally adaptive metrics, and references on synthetic-data generation.
-
-## Author
-
-**Osvaldo Luiz dos Santos Pereira**
-
-<a href="mailto:olsp@if.ufrj.br">✉</a> **Email:** [olsp@if.ufrj.br](mailto:olsp@if.ufrj.br)  
-<a href="https://ozsp12.github.io/">🌐</a> **Academic webpage:** [https://ozsp12.github.io/](https://ozsp12.github.io/)  
-<a href="http://lattes.cnpq.br/6730251976463283">🎓</a> **Lattes:** [http://lattes.cnpq.br/6730251976463283](http://lattes.cnpq.br/6730251976463283)  
-<a href="https://orcid.org/0000-0003-2231-517X"><img src="https://cdn.simpleicons.org/orcid/A6CE39" height="22" alt="ORCID" align="absmiddle"></a> **ORCID:** [https://orcid.org/0000-0003-2231-517X](https://orcid.org/0000-0003-2231-517X)  
-<a href="https://scholar.google.com/citations?user=HIZp0X8AAAAJ&amp;hl=en"><img src="https://cdn.simpleicons.org/googlescholar/4285F4" height="22" alt="Google Scholar" align="absmiddle"></a> **Google Scholar:** [https://scholar.google.com/citations?user=HIZp0X8AAAAJ&hl=en](https://scholar.google.com/citations?user=HIZp0X8AAAAJ&hl=en)  
-<a href="https://www.researchgate.net/profile/Osvaldo-Santos-Pereira"><img src="https://cdn.simpleicons.org/researchgate/00CCBB" height="22" alt="ResearchGate" align="absmiddle"></a> **ResearchGate:** [https://www.researchgate.net/profile/Osvaldo-Santos-Pereira](https://www.researchgate.net/profile/Osvaldo-Santos-Pereira)  
-<a href="https://github.com/ozsp12"><img src="https://cdn.simpleicons.org/github/888888" height="22" alt="GitHub" align="absmiddle"></a> **GitHub:** [https://github.com/ozsp12](https://github.com/ozsp12)  
-<a href="https://br.linkedin.com/in/ozsp12">in</a> **LinkedIn:** [https://br.linkedin.com/in/ozsp12](https://br.linkedin.com/in/ozsp12)  
-<a href="https://substack.com/@olsp1982"><img src="https://cdn.simpleicons.org/substack/FF6719" height="22" alt="Substack" align="absmiddle"></a> **Substack:** [https://substack.com/@olsp1982](https://substack.com/@olsp1982)  
-<a href="https://medium.com/@ozsp12"><img src="https://cdn.simpleicons.org/medium/888888" height="22" alt="Medium" align="absmiddle"></a> **Medium:** [https://medium.com/@ozsp12](https://medium.com/@ozsp12)  
-<a href="https://www.youtube.com/@ozlsp12"><img src="https://cdn.simpleicons.org/youtube/FF0000" height="22" alt="YouTube" align="absmiddle"></a> **YouTube (Educational):** [https://www.youtube.com/@ozlsp12](https://www.youtube.com/@ozlsp12)  
-<a href="https://www.youtube.com/@olsp1982"><img src="https://cdn.simpleicons.org/youtube/FF0000" height="22" alt="YouTube" align="absmiddle"></a> **YouTube (Research):** [https://www.youtube.com/@olsp1982](https://www.youtube.com/@olsp1982)  
-<a href="https://x.com/ozsp12"><img src="https://cdn.simpleicons.org/x/888888" height="22" alt="X" align="absmiddle"></a> **X:** [https://x.com/ozsp12](https://x.com/ozsp12)
-
-## License and reuse
-
-No explicit open-source license is currently provided. Consequently, the repository may be viewed and referenced, but reuse, redistribution, or modification is not automatically authorized.
+## Reference and author
+Osvaldo L. Santos-Pereira, *Pragmatic Applications of Clustering Algorithms in Financial Institutions and Retail Banking: A Reproducibility Audit of a k-Means Branch Segmentation*, 2026. [ORCID](https://orcid.org/0000-0003-2231-517X) · [UFRJ](https://www.if.ufrj.br/) · [Email](mailto:olsp@if.ufrj.br) · [References](REFERENCES.md).
