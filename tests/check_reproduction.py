@@ -17,8 +17,8 @@ def mapped_files(baseline: Path, candidate: Path):
     for f in sorted((baseline / "assets" / "tables_eda").glob("*.csv")):
         files.append((f, candidate / "outputs" / "eda" / "tables" / f.name))
     for f in sorted((baseline / "assets" / "tables_thesis").glob("*.csv")):
-        if f.name == "clustered_dataset.csv":
-            continue  # same bytes as the canonical labeled-dataset export
+        if f.name in {"clustered_dataset.csv", "historical_cluster_crosswalk.csv"}:
+            continue  # duplicates and frozen historical crosswalk are not generated
         files.append((f, candidate / "outputs" / "clustering" / "tables" / f.name))
     return files
 
