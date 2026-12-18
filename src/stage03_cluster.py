@@ -1,9 +1,9 @@
 """Stage 03 — reproduce the clustering and analyses of cluster_analysis.ipynb.
 
-Input: assets/dataset.csv, generated exclusively by stage01.
-Feature metadata: assets/data/deparas__ProbFeatures.csv.
-Outputs: CSV tables and PNG figures under assets/tables_thesis and
-assets/figures_thesis, plus the labeled dataset.
+Input: outputs/dataset.csv, generated exclusively by stage01.
+Feature metadata: data/parameters/deparas__ProbFeatures.csv.
+Outputs: CSV tables and PNG figures under outputs/clustering/tables and
+outputs/clustering/figures, plus the labeled dataset.
 
 The six-cluster MinMaxScaler/KMeans configuration is preserved. The elbow
 method has an explicit seed; figure styling and numerical-only aggregation
@@ -26,10 +26,10 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import MinMaxScaler
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "assets"
-DATA = ASSETS / "data"
-TABLES = ASSETS / "tables_thesis"
-FIGURES = ASSETS / "figures_thesis"
+ASSETS = ROOT / "outputs"
+DATA = ROOT / "data" / "parameters"
+TABLES = ASSETS / "clustering" / "tables"
+FIGURES = ASSETS / "clustering" / "figures"
 EXCLUDED = ("id", "ClusterName", "IdBranch", "State",
             "DummyInsideShopping", "DummyPrimeZone")
 PAIRS = ((0, 1), (0, 2), (0, 3), (1, 4))
@@ -184,7 +184,6 @@ def export_thesis_summaries(df: pd.DataFrame, x: pd.DataFrame,
     group_dispersion.index.name = "FeatureGrouping"
     group_dispersion.to_csv(TABLES / "macro_group_dispersion.csv")
     pd.crosstab(df["ClusterName"], df["Cluster"]).to_csv(TABLES / "cluster_contingency.csv")
-    df.to_csv(TABLES / "clustered_dataset.csv", index=False)
     metadata.to_csv(TABLES / "model_parameters.csv", index=False)
 
     plt.figure(figsize=(7.5, 4.5))
@@ -223,8 +222,7 @@ def run(dataset: Path = ASSETS / "dataset.csv", *,
         data_dir: Path = DATA, elbow_seed: int = 42) -> pd.DataFrame:
     """Cluster the exact stage01 dataset; no generation occurs in stage03."""
     for path in (ASSETS, TABLES, FIGURES):
-        if not path.is_dir():
-            raise FileNotFoundError(f"Missing pre-existing asset directory: {path}")
+        path.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(dataset, dtype={"id": str}, float_precision="round_trip")
     dp = pd.read_csv(data_dir / "deparas__ProbFeatures.csv", float_precision="round_trip")
@@ -232,7 +230,7 @@ def run(dataset: Path = ASSETS / "dataset.csv", *,
     x = df[features]
     df, x, X, clusters, kmeans = creating_clusters(df, x, 6)
 
-    df.to_csv(ASSETS / "cluster_analysis_dataset.csv", index=False)
+    df.to_csv(ASSETS / "clustered_dataset.csv", index=False)
     clusters.to_csv(TABLES / "cluster_labels.csv", index=False)
     creates_cluster_pivot_table(df).to_csv(TABLES / "cluster_pivot.csv", index=False)
     tb = creates_dispersion_table(df, dp)

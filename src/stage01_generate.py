@@ -16,8 +16,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "assets"
-DATA = ASSETS / "data"
+OUTPUTS = ROOT / "outputs"
+DATA = ROOT / "data" / "parameters"
 COUNTS = (("c1", 2500), ("c2", 800), ("c3", 700),
           ("c4", 400), ("c5", 300), ("c6", 500))
 
@@ -175,11 +175,10 @@ def generate_dataset(dp: pd.DataFrame, dpuf: pd.DataFrame,
 
 
 def run(*, data_dir: Path = DATA,
-        output: Path = ASSETS / "dataset.csv",
+        output: Path = OUTPUTS / "dataset.csv",
         seed: int | None = 42, profile: str = "thesis") -> pd.DataFrame:
     """Generate and persist the only input dataset used by stages 02 and 03."""
-    if not output.parent.is_dir():
-        raise FileNotFoundError(f"Output directory must exist: {output.parent}")
+    output.parent.mkdir(parents=True, exist_ok=True)
     if seed is not None:
         np.random.seed(seed)
         random.seed(seed)
@@ -193,7 +192,7 @@ def run(*, data_dir: Path = DATA,
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=DATA)
-    parser.add_argument("--output", type=Path, default=ASSETS / "dataset.csv")
+    parser.add_argument("--output", type=Path, default=OUTPUTS / "dataset.csv")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--profile", choices=("thesis", "legacy"), default="thesis")
     args = parser.parse_args()

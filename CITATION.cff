@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this research repository, cite the research book."
+title: "Pragmatic Applications of Clustering Algorithms in Financial Institutions and Retail Banking: A Reproducibility Audit of a k-Means Branch Segmentation"
+type: book
+authors:
+  - family-names: Santos-Pereira
+    given-names: Osvaldo L.
+    orcid: "https://orcid.org/0000-0003-2231-517X"
+year: 2026
+url: "https://github.com/ozsp12/mba_usp_esalq"
