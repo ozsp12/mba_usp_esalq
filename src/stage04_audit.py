@@ -54,7 +54,8 @@ def read_archives():
     a3 = pd.read_csv(HIST / "table_dispersion__a3.csv")
     names = list(a1["Features"])
     assert len(names) == len(set(names)) == 51, "Expected exactly 51 unique model features"
-    assert set(a3["Features"]) == set(names), "Mean and dispersion workbook feature inventories differ"
+    a3 = a3[a3["Features"].isin(names)]  # historical sheet includes summary rows
+    assert len(a3) == len(names) and set(a3["Features"]) == set(names), "Mean and dispersion workbook feature inventories differ"
     a3 = a3.set_index("Features").loc[names].reset_index()
     means = a1.iloc[:, 2:8].to_numpy(float)
     dispersion = a3.iloc[:, 2:8].to_numpy(float)
