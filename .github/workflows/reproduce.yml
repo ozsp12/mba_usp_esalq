@@ -36,6 +36,8 @@ jobs:
           python candidate/src/stage03_cluster.py
       - name: Verify all CSV checksums
         run: python candidate/tests/check_reproduction.py baseline candidate
+      - name: Verify README local links
+        run: python candidate/tests/check_readme_links.py
       - name: Audit archived research tables and cluster count
         run: python candidate/src/stage04_audit.py
       - name: Preserve checksum manifest and audit tables
