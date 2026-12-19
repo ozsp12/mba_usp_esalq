@@ -14,8 +14,8 @@ import pandas as pd
 import seaborn as sns
 
 ROOT = Path(__file__).resolve().parents[1]
-TABLES = ROOT / "assets" / "tables_eda"
-FIGURES = ROOT / "assets" / "figures_eda"
+TABLES = ROOT / "outputs" / "eda" / "tables"
+FIGURES = ROOT / "outputs" / "eda" / "figures"
 
 
 def save_plot(name: str) -> None:
@@ -24,11 +24,10 @@ def save_plot(name: str) -> None:
     plt.close()
 
 
-def run(dataset: Path = ROOT / "assets" / "dataset.csv") -> None:
+def run(dataset: Path = ROOT / "outputs" / "dataset.csv") -> None:
     """Read the stage01 CSV, without touching historical source files."""
     for directory in (TABLES, FIGURES):
-        if not directory.is_dir():
-            raise FileNotFoundError(f"Provision the output directory first: {directory}")
+        directory.mkdir(parents=True, exist_ok=True)
     df = pd.read_csv(dataset, dtype={"id": str}, float_precision="round_trip")
     numerical = df.select_dtypes(include="number")
     if numerical.empty:
@@ -82,7 +81,7 @@ def run(dataset: Path = ROOT / "assets" / "dataset.csv") -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=ROOT / "assets" / "dataset.csv")
+    parser.add_argument("--input", type=Path, default=ROOT / "outputs" / "dataset.csv")
     args = parser.parse_args()
     run(args.input)
 
