@@ -1,23 +1,57 @@
-# Retail Bank Branch Clustering — English Research Book (2026)
+# Pragmatic Applications of Clustering Algorithms in Financial Institutions and Retail Banking
 
-**Pragmatic Applications of Clustering Algorithms in Financial Institutions and Retail Banking: A Reproducibility Audit of a k-Means Branch Segmentation**
+*A Reproducibility Audit of a k-Means Branch Segmentation*
 
-Osvaldo L. Santos-Pereira · Institute of Physics, Federal University of Rio de Janeiro (UFRJ). The original MBA course project was defended at USP/ESALQ in July 2023 under the supervision of Thiago Gentil Ramires.
+**Osvaldo L. Santos-Pereira**  
+Institute of Physics, Federal University of Rio de Janeiro (UFRJ), Brazil  
+[ORCID: 0000-0003-2231-517X](https://orcid.org/0000-0003-2231-517X) · [olsp@if.ufrj.br](mailto:olsp@if.ufrj.br)
 
-This book revises the 2023 research using the original code and archived labeled observations in the companion repository: https://github.com/ozsp12/mba_usp_esalq. The historical estimator for Table 5.1 is standard deviation divided by the mean. The fitted 2023 segmentation uses min–max scaling and a seeded six-cluster K-means procedure. The archived dataset is a separate realization of the underlying synthetic generator relative to the published manuscript tables.
+## About the book
 
-## Compile
+This directory contains the complete English-language LaTeX source and the compiled PDF of an expanded research edition (2026) of the author's 2023 final project for the MBA in Data Science and Analytics at the University of São Paulo's Luiz de Queiroz College of Agriculture (USP/ESALQ). The original academic supervisor was Thiago Gentil Ramires. UFRJ identifies the author's academic affiliation; the MBA project was defended at USP/ESALQ in July 2023.
 
-The complete source tree is provided. XeLaTeX, `latexmk`, `makeindex`, and the EB Garamond font family are required. From this folder:
+The research addresses the segmentation of 5,200 synthetic retail-bank branches according to operational, customer, transaction and financial characteristics. It develops the mathematical basis of k-means clustering, interprets the reported branch profiles, and audits the reproducibility of the historical implementation against archived code, data and statistical summaries. The 2023 results and the later audit are distinguished within the text. The original Portuguese thesis and presentation remain separately available in [thesis_portuguese](../thesis_portuguese/).
+
+## Source organisation
+
+| Path | Role |
+| --- | --- |
+| [main.tex](main.tex) | **Sole compilation entry point.** Document class, page geometry, typography, front matter, chapter sequence, bibliography, glossary and indices. |
+| [clustering_retail_banking_en.pdf](clustering_retail_banking_en.pdf) | Compiled 2026 edition for inspection and citation. |
+| [chapters/](chapters/) | Seven substantive chapters and the appendix containing the data dictionary. Each chapter is a separate LaTeX source. |
+| [frontmatter/](frontmatter/) | Preface, English Abstract, Portuguese Resumo and glossary. |
+| [tables/](tables/) | Seven source tables included by the results chapter; additional tables appear directly in their respective chapters. |
+| [figures/](figures/) | Three illustrations used in the text, their source diagram, and two Python scripts for regeneration. |
+| [references.tex](references.tex) | Bibliographic entries and citation sources for the English edition. |
+
+The manuscript uses the LaTeX class `book` and contains lists of figures and tables, a glossary, an index of terms and an index of authors. The page layout is intended for a 6.5 × 9.25-inch portrait volume, with EB Garamond as its principal typeface.
+
+## Compilation
+
+Install a sufficiently recent TeX Live distribution with XeLaTeX, `latexmk`, `makeindex`, the required LaTeX packages and the EB Garamond, DejaVu Sans and DejaVu Sans Mono fonts. From this directory, execute:
 
 ```bash
-latexmk -xelatex clustering_retail_banking_en.tex
+latexmk -xelatex main.tex
 ```
 
-The equivalent master file `main.tex` is retained for continuity. The output `clustering_retail_banking_en.pdf` is the inspected release copy. The `figures/` directory contains the illustrations used by the book, including a vector plot of audited cluster-count criteria. The `audit/archived_audit_results.json` file records exact metrics verified by successful GitHub Actions run 50372801313; the companion repository's `src/stage04_audit.py` reproduces them from the 2023 archived data.
+The master document imports its chapters and tables using relative paths. The resulting `main.pdf` is the locally compiled output; the retained `clustering_retail_banking_en.pdf` is the previously checked release copy. The separate PDF filename is an output convention, not a second LaTeX template. Index compilation may require repeated TeX runs, which `latexmk` manages when configured for the index files.
 
-## Statistical interpretation
+## Figure provenance and numerical reproducibility
 
-The historical workbook `table_dispersion__a3.csv` verifies that within-cluster dispersion is standard deviation divided by mean. The cross-cluster profile scores use mean absolute deviation. On the archived labeled dataset, min–max K-means for K=6 recovers the generating partition (adjusted Rand index 1.000). Silhouette favors K=2 (0.454); Caliński–Harabasz favors K=3 (3460). The interpretation does not imply that any internal index identifies an optimal business policy. Financial-accounting inconsistencies in the synthetic generator remain documented.
+The figures included in the book are `figures/cluster_sizes.png`, `figures/dispersion_heatmap.png` and `figures/audit_k_comparison.pdf`. The TikZ source `figures/pipeline.tikz` is imported directly by the methods chapter. The first two raster images are regenerated by `figures/generate_figures.py`; the audited model-selection plot is regenerated by `figures/generate_audit_k.py`.
 
-**No reuse license has been granted for the source or dataset.**
+```bash
+python figures/generate_figures.py
+python ../src/stage04_audit.py
+python figures/generate_audit_k.py
+```
+
+The reproducibility pipeline and archived numerical tables are maintained at repository level in [src/](../src/), [data/historical/](../data/historical/) and [outputs/audit/](../outputs/audit/). The Python scripts in this directory generate figures from recorded values and audited tables. They are not required to compile the committed book, since the figures used by the manuscript are already included.
+
+The historical within-cluster dispersion measure is the standard deviation divided by the corresponding mean. The published cross-cluster profile scores instead use the mean absolute deviation of six cluster means. The recovered 2023 pipeline uses min–max preprocessing and a six-group k-means fit with fixed random state. Under that configuration, the archived labels are recovered exactly at six clusters, while the silhouette and Caliński–Harabasz criteria favour two and three clusters respectively. These conclusions concern the archived synthetic dataset and its stated modelling assumptions.
+
+## Citation and reuse
+
+Santos-Pereira, O. L. (2026). *Pragmatic Applications of Clustering Algorithms in Financial Institutions and Retail Banking: A Reproducibility Audit of a k-Means Branch Segmentation*. Expanded English-language research edition. Research repository: https://github.com/ozsp12/mba_usp_esalq.
+
+The repository presently does not provide a general reuse licence. The original research inputs and the compiled publication should be cited separately when their numerical results are discussed.

@@ -40,26 +40,4 @@ ax.grid(which='minor',color='white',linewidth=1);ax.tick_params(which='minor',bo
 for sp in ax.spines.values():sp.set_visible(False)
 fig.subplots_adjust(left=.31,right=.99,bottom=.13,top=.99)
 fig.savefig(figdir/'dispersion_heatmap.png',dpi=250);fig.savefig(figdir/'dispersion_heatmap.pdf');plt.close(fig)
-# Same results as audit table, plot panels stacked to retain 8pt labels at final book width
-log=(root/'audit/audit_results.txt').read_text()
-rows=[]
-for line in log.splitlines():
- if re.match(r'^\s*\d{1,2}\s+\d\.\d{3}',line):
-  v=line.split()
-  if len(v)==7:rows.append([int(v[0])]+[float(x) for x in v[1:]])
-assert len(rows)==10
-arr=np.array(rows);k=arr[:,0]
-fig,axs=plt.subplots(2,1,figsize=(4.88,4.65),sharex=True)
-a=axs[0];a.plot(k,arr[:,1],color='black',lw=1.2,marker='o',ms=3.8,label='Adjusted Rand index')
-a.plot(k[1:],arr[1:,2],color='.45',lw=1.25,marker='s',ms=3.7,label='Silhouette')
-a.set_ylim(0,1.06);a.set_ylabel('Index value');a.legend(loc='lower center',bbox_to_anchor=(.5,1.01),frameon=False,ncol=2,fontsize=8.3,handlelength=1.4)
-a=axs[1];a.plot(k,arr[:,4],color='black',lw=1.2,marker='o',ms=3.8,label='Simple mean')
-a.plot(k,arr[:,5],color='.45',lw=1.25,marker='s',ms=3.7,label='Branch-weighted mean')
-a.axhline(20,color='.3',ls='--',lw=.85,label='20% cutoff');a.set_ylim(12,35)
-a.set_ylabel('Relative dispersion (%)');a.set_xlabel('Number of groups ($K$)')
-a.legend(loc='upper right',frameon=False,fontsize=8.1,ncol=2,handlelength=1.4)
-for a in axs:
- a.set_xlim(1,10);a.spines[['top','right']].set_visible(False);a.grid(axis='y',lw=.5,color='.88');a.set_xticks(range(1,11))
-fig.subplots_adjust(left=.14,right=.98,bottom=.105,top=.90,hspace=.22)
-fig.savefig(figdir/'audit_k_comparison.pdf');fig.savefig(figdir/'audit_k_comparison.png',dpi=240);plt.close(fig)
-print('Source-backed cluster sizes, dispersion heatmap and K comparison regenerated.')
+print("Figures regenerated: cluster_sizes.png, dispersion_heatmap.png, dispersion_heatmap.pdf.")
