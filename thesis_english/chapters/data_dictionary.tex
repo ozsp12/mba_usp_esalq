@@ -1,0 +1,107 @@
+\BookChapter{Data Dictionary}{app:dictionary}{This appendix records the 2023 dataset's field names, descriptions, and organizational grouping. The identifiers are retained as published so that a reader can compare the book with the 2023 documentation and executable code. Units, numerical supports, and inconsistent field semantics are discussed separately, since a translated label alone does not constitute a validated data contract.}
+
+\section{Operational domains and variable types}
+
+The field identifiers in this appendix reproduce the 2023 data dictionary, including legacy spelling. Their definitions are translated into English; no schema migration has been performed.
+
+
+The detailed schema can be classified into seven operational families, two explicitly listed binary location indicators, and an identifier. Table~\ref{tab:dictionary-family-count} counts the 51 variables in the seven families. This inventory is compiled from the published variable listings. The 2023 study describes the modeling table as having \emph{53 columns}, whereas an inventory including 51 family variables, two binary indicators, and a branch identifier leads to 54 named fields. The discrepancy is recorded for reconciliation with the executable dataset.
+
+\begin{table}[htbp]
+\centering\small
+\caption[Inventory of the seven published modeling-variable families]{Inventory of the seven published modeling-variable families. The number of variables is counted from the published family-by-variable table.}\label{tab:dictionary-family-count}
+\begin{tabularx}{\textwidth}{@{}p{2.75cm}rX@{}}
+\toprule
+Family & Variables & Principal measurement types \\
+\midrule
+Size & 15 & Staffing, customer and ATM counts; branch floor area (square meters). \\
+Business Potential & 10 & Customer income and financial-activity estimates, primarily monetary values. \\
+Credit & 4 & Loan transaction counts and credit-card payment values. \\
+Investment & 2 & Counts of investment transactions handled by relationship managers. \\
+Financial Health & 4 & Gross revenue, costs, operating losses, and reported EBITDA. \\
+Transaction Value & 5 & Average values of savings, loan, and investment transactions. \\
+Transaction Volume & 11 & Counts of deposits, withdrawals, payments, transfers, and managerial transactions. \\
+\midrule
+Total & \textbf{51} & Additional location indicators and identifier listed separately. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Field semantics, units, and validation issues}
+
+The acronym EBITDA, first defined in Chapter~\ref{ch:methods}, refers to earnings before interest, taxes, depreciation, and amortization; this dataset does not provide the accounting reconciliation needed to interpret every field containing that string. The naming convention generally uses \textrm{Number} for counts, \textrm{AvgMonthly} for monthly summary measures, and \textrm{Thousands} for financial measures whose numerical units have not been verified. This convention is descriptive and requires a machine-readable schema for executable use. In particular, the \textrm{\seqsplit{AvgMonthlyEBITDABusinessClientTier}} family is described in the 2023 study as a business-client financial amount, and the field name alone does not resolve whether the value represents revenue, EBITDA, or a client-level proxy. The identifier \textrm{AvgMontlhyEBITDA} contains a legacy spelling error. Both forms are retained below for traceability.
+
+Business variables have heterogeneous supports. A count must be a nonnegative integer; a physical area must be positive; binary indicators must take values in \(\{0,1\}\); and a reported accounting profit may be negative even when gross revenues cannot. The declared units of the monetary variables, their observation period, and the distinction between average per account and branch-level aggregate should be verified before attempting either statistical simulation or feature scaling. 
+
+\begingroup
+\renewcommand{\arraystretch}{1.38}
+\setlength{\tabcolsep}{2pt}
+\small
+\begin{longtable}{@{}p{5.65cm}p{6.60cm}@{}}
+\caption[Published feature identifiers and English definitions]{Published feature identifiers and English definitions.}\label{tab:data-dictionary}\\
+\toprule
+\textbf{Field identifier} & \textbf{Definition} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Field identifier} & \textbf{Definition} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\seqsplit{Id agência} & Branch identifier \\
+\textrm{\seqsplit{NumberTellerCapacity}} & Number of human tellers assigned to the branch. \\
+\textrm{\seqsplit{NumberManagerPersonalCapacity}} & Number of relationship managers serving individual customers. \\
+\textrm{\seqsplit{NumberManagerBusinessCapacity}} & Number of relationship managers serving business customers. \\
+\textrm{\seqsplit{NumberATM}} & Number of automated teller machines in the branch. \\
+\textrm{\seqsplit{NumberPersonalClientsTierA}} & Number of individual customers in tier A. \\
+\textrm{\seqsplit{NumberPersonalClientsTierB}} & Number of individual customers in tier B. \\
+\textrm{\seqsplit{NumberPersonalClientsTierC}} & Number of individual customers in tier C. \\
+\textrm{\seqsplit{NumberPersonalClientsTierD}} & Number of individual customers in tier D. \\
+\textrm{\seqsplit{NumberINSSClients}} & Number of customers receiving Brazilian social-security benefits (INSS). \\
+\textrm{\seqsplit{NumberSalaryAccounts}} & Number of payroll-linked customer accounts. \\
+\textrm{\seqsplit{NBusinessClientsTierA}} & Number of business customer accounts in tier A. \\
+\textrm{\seqsplit{NBusinessClientsTierB}} & Number of business customer accounts in tier B. \\
+\textrm{\seqsplit{NBusinessClientsTierC}} & Number of business customer accounts in tier C. \\
+\textrm{\seqsplit{NBusinessClientsTierD}} & Number of business customer accounts in tier D. \\
+\textrm{\seqsplit{AvgMonthlyIncomePersonalClientTierA}} & Mean monthly income of individual customers in tier A. \\
+\textrm{\seqsplit{AvgMonthlyIncomePersonalClientTierB}} & Mean monthly income of individual customers in tier B. \\
+\textrm{\seqsplit{AvgMonthlyIncomePersonalClientTierC}} & Mean monthly income of individual customers in tier C. \\
+\textrm{\seqsplit{AvgMonthlyIncomePersonalClientTierD}} & Mean monthly income of individual customers in tier D. \\
+\textrm{\seqsplit{AvgMonthlyINSSBenefitsAmount}} & Mean monthly benefit received by INSS customers. \\
+\textrm{\seqsplit{AvgMonthlySalaryValue}} & Mean monthly salary or income of individual customers. \\
+\textrm{\seqsplit{AvgMonthlyEBITDABusinessClientTierA}} & Mean monthly reported business amount for tier-A firms (published field name retained). \\
+\textrm{\seqsplit{AvgMonthlyEBITDABusinessClientTierB}} & Mean monthly reported business amount for tier-B firms (published field name retained). \\
+\textrm{\seqsplit{AvgMonthlyEBITDABusinessClientTierC}} & Mean monthly reported business amount for tier-C firms (published field name retained). \\
+\textrm{\seqsplit{AvgMonthlyEBITDABusinessClientTierD}} & Mean monthly reported business amount for tier-D firms (published field name retained). \\
+\textrm{\seqsplit{BranchSizeSquareMeters}} & Physical floor area of the branch, in square meters. \\
+\textrm{\seqsplit{AvgMonthlyATMPaymentsTransactions}} & Mean monthly number of ATM payment transactions. \\
+\textrm{\seqsplit{AvgMonthlyATMWithdrawTransactions}} & Mean monthly number of ATM withdrawal transactions. \\
+\textrm{\seqsplit{AvgMonthlyATMTransferTransactions}} & Mean monthly number of ATM transfer transactions. \\
+\textrm{\seqsplit{AvgMonthlyATMDepositTransactions}} & Mean monthly number of ATM deposit transactions. \\
+\textrm{\seqsplit{AvgMonthlyATMTransactions}} & Mean monthly number of all ATM transactions. \\
+\textrm{\seqsplit{AvgMonthlyTellerPaymentsTransactions}} & Mean monthly number of teller-mediated payments. \\
+\textrm{\seqsplit{AvgMonthlyTellerWithdrawTransactions}} & Mean monthly number of teller-mediated withdrawals. \\
+\textrm{\seqsplit{AvgMonthlyTellerTransferTransactions}} & Mean monthly number of teller-mediated transfers. \\
+\textrm{\seqsplit{AvgMonthlyTellerDepositTransactions}} & Mean monthly number of teller-mediated deposits. \\
+\textrm{\seqsplit{AvgMonthlyTellerTransactions}} & Mean monthly number of all teller-mediated transactions. \\
+\textrm{\seqsplit{AvgMonthlyManagerPersonalLoanTransactions}} & Mean monthly number of individual-customer loan transactions handled by managers. \\
+\textrm{\seqsplit{AvgMonthlyManagerBusinessLoanTransactions}} & Mean monthly number of business-customer loan transactions handled by managers. \\
+\textrm{\seqsplit{AvgMonthlyManagerPersonalInvestmentTransactions}} & Mean monthly number of individual-customer investment transactions handled by managers. \\
+\textrm{\seqsplit{AvgMonthlyManagerBusinessInvestmentTransactions}} & Mean monthly number of business-customer investment transactions handled by managers. \\
+\textrm{\seqsplit{AvgMonthlyManagerTransactions}} & Mean monthly number of all relationship-manager transactions. \\
+\textrm{\seqsplit{AvgMonthlyRevenueThousands}} & Mean monthly gross branch revenue, in monetary units; \textrm{Thousands} is a legacy label (Section~\ref{sec:accounting}). \\
+\textrm{\seqsplit{AvgMonthlyOperationalCostThousands}} & Mean monthly branch operating cost, in monetary units; \textrm{Thousands} is a legacy label (Section~\ref{sec:accounting}). \\
+\textrm{\seqsplit{AvgMonthlyOperationalLossThousands}} & Mean monthly branch operational losses, in monetary units; \textrm{Thousands} is a legacy label (Section~\ref{sec:accounting}). \\
+\textrm{\seqsplit{AvgMontlhyEBITDA}} & Mean monthly branch EBITDA (published identifier spelling retained). \\
+\textrm{\seqsplit{AvgMonthlySavingsAccountDeposit}} & Mean monthly amount deposited per individual savings account. \\
+\textrm{\seqsplit{AvgMonthlyPersonalLoanAmount}} & Mean monthly individual-customer loan amount. \\
+\textrm{\seqsplit{AvgMonthlyBusinessLoanAmount}} & Mean monthly business-customer loan amount. \\
+\textrm{\seqsplit{AvgMonthlyPersonalCreditCardPaymentAmount}} & Mean monthly amount of individual-customer credit-card invoice payments. \\
+\textrm{\seqsplit{AvgMonthlyBusinessCreditCardPaymentAmount}} & Mean monthly amount of business-customer credit-card invoice payments. \\
+\textrm{\seqsplit{AvgMonthlyPersonalInvestmentsAmount}} & Mean monthly individual-customer investment amount. \\
+\textrm{\seqsplit{AvgMonthlyBusinessInvestmentsAmount}} & Mean monthly business-customer investment amount. \\
+\textrm{\seqsplit{DummyInsideShopping}} & Binary variable: branch inside a shopping center (1) or otherwise (0). \\
+\textrm{\seqsplit{DummyPrimeZone}} & Binary variable: branch located in an upper-income district (1) or otherwise (0). \\
+\end{longtable}
+\endgroup

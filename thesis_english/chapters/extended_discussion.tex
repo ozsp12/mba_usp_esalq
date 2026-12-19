@@ -1,0 +1,47 @@
+\BookChapter{Reconstruction and Audit}{ch:extended}{The recovered 2023 code and archived labeled observations permit direct tests of the documented clustering pipeline. This chapter checks preprocessing, recovery of the generating groups, and selection of the number of clusters, followed by a reproducible sensitivity comparison and an illustrative target-setting rule.}
+
+\section{Archived observations and generator parameters}
+The primary audit uses the 5,200 labeled observations in the labeled file \path{data/historical/cluster_analysis__Sheet1.csv}, alongside parameters in \texttt{data/parameters}. Each observation has 51 modeling variables, a known design-group identifier, and auxiliary descriptive fields. The group populations are 400, 300, 2,500, 700, 500, and 800 branches, in the reporting order. The 2023 generator used seed 42, prescribed normally distributed feature values by group, rounded sampled measurements to integers, and imposed a minimum of one for the recorded staffing capacities. Monetary values are used in the units of the published tables, without a verified currency scale (Section~\ref{sec:accounting}). The archive reproduces a separate draw from the same parameter family: its means are close to the published tables (for example, mean teller capacity in C1 is 8.00 in the archived realization and 8.025 in Table~\ref{tab:source6}), while the relative dispersion differs by as much as 3.6 percentage points for individual cells. The published feature-level matrices therefore remain evidence from the published draw, and the recorded observations provide a separate, accessible test case.
+
+The generator used independently specified feature distributions. Group separation is thus partly encoded in the simulation design. In the archived dataset, 4.346\% of branches contain at least one negative feature value. This is a property of Gaussian draws combined with selective rounding and lower bounds: many nonnegative bank counts and monetary amounts were not constrained to remain positive. The historical data and the generator parameters are preserved separately from regenerated outputs in the project repository.
+
+\section{Preprocessing and recovery}
+The original pipeline applies the min--max transform of Equation~\eqref{eq:minmax-2023} independently to each of the 51 features. It then fits scikit-learn's \texttt{KMeans} with random initial centroids, ten initializations, up to 300 iterations per fit, and random state 42. These settings are recorded in \texttt{src/stage03\_cluster.py}. By retaining the design labels, the archive permits direct assessment of partition recovery through the adjusted Rand index~\cite{hubert1985,pedregosa2011}.
+
+With six fitted groups, the min--max scaled data yield an adjusted Rand index of 1.000 between the computed partition and the known generating labels. Cluster labels themselves are exchangeable; exact recovery therefore refers to the partition, not to the arbitrary integers assigned to individual clusters. Running the same \emph{k}-means settings on raw, unscaled measurements gives an index of 0.4938. The different geometry changes which partition minimizes the sum of within-cluster squared distances. The result establishes the importance of the actual transformation performed in 2023, without equating design-label recovery with independent evidence of business validity.
+
+A separate sensitivity calculation using independent normal draws reconstructed from the published means and dispersion ratios gave unscaled adjusted Rand indices of 0.495, 0.494, and 0.471 for three seeds. Standardization by the feature standard deviation, which differs from the 2023 min--max procedure, gave 1.000 for all three. Six variables accounted for 96.7\% of raw variance in that reconstruction, and the nearest pair of group means was approximately 10.2 pooled within-group standard deviations apart. In the same sensitivity analysis, the silhouette was maximal at $K=2$ (0.456), and the Caliński--Harabasz scores for $K=2$ and $K=3$ were 2,853 and 2,857, respectively. These are properties of the stated Gaussian reconstruction and are reported as a secondary test of scale dependence.
+
+\section{Selection of the cluster count}
+The 2023 workbook includes an elbow curve evaluated on unscaled inputs. Its distances and objective differ from those used to fit the reported scaled partition. To evaluate the archived observations consistently, the audit fits candidate partitions for $K=2,\ldots,10$ after min--max scaling and calculates the adjusted Rand index, silhouette score, Caliński--Harabasz index, and three summaries of relative dispersion. The silhouette compares within-group cohesion with the closest competing group~\cite{rousseeuw1987}; the Caliński--Harabasz index compares between- and within-group variability after a degrees-of-freedom adjustment~\cite{calinski1974}. Table~\ref{tab:audit-k} contains the complete results from \texttt{src/stage04\_audit.py}.
+
+\begin{table}[htbp]
+\centering\fontsize{7.0}{9.0}\selectfont\renewcommand{\arraystretch}{1.17}
+\caption[Archived-data validation for candidate group counts]{Validation of candidate group counts on the archived 5,200-branch dataset using the documented min--max transformation. Dispersion statistics are percentages computed as within-group standard deviation divided by mean, averaged across the 51 features.}\label{tab:audit-k}
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+$K$ & \shortstack{Adjusted\\Rand} & Silhouette & \shortstack{Caliński--\\Harabasz} & \shortstack{Simple\\mean} & \shortstack{Weighted\\mean} & Maximum\\\midrule
+2 & 0.222 & 0.454 & 2827 & 20.6 & 25.2 & 26.9 \\ 
+3 & 0.506 & 0.441 & 3460 & 18.9 & 21.6 & 23.7 \\ 
+4 & 0.706 & 0.402 & 3329 & 19.5 & 19.6 & 24.7 \\ 
+5 & 0.979 & 0.329 & 3110 & 18.3 & 18.2 & 24.7 \\ 
+6 & 1.000 & 0.323 & 2809 & 16.8 & 17.9 & 24.7 \\ 
+7 & 0.683 & 0.212 & 2393 & 17.0 & 17.7 & 24.7 \\ 
+8 & 0.655 & 0.182 & 2064 & 16.8 & 17.7 & 24.7 \\ 
+9 & 0.527 & 0.178 & 1826 & 16.9 & 17.6 & 24.7 \\ 
+10 & 0.481 & 0.181 & 1630 & 16.6 & 17.6 & 24.7 \\ 
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/audit_k_comparison.pdf}
+\caption[Validation indices and relative dispersion on the archived dataset]{Validation indices and within-group dispersion for the archived labeled dataset, with feature-wise min--max scaling and the 2023 k-means settings. The dashed reference denotes the exploratory 20\% dispersion threshold.}\label{fig:audit-k}
+\end{figure}
+
+The silhouette reaches its maximum at $K=2$ (0.454), whereas the Caliński--Harabasz index favors $K=3$ (3,460). The design-group recovery criterion is maximized at $K=6$, where the adjusted Rand index is 1.000. The original decision to use six groups is consequently best read as an explicit modeling design that the algorithm recovers, while internal indices suggest coarser partitions. The observed mean dispersion columns should be evaluated against the proposed 20\% and 25\% limits without assuming that those limits uniquely determine the model complexity. These criteria measure different mathematical properties and do not establish an economic optimum in the absence of independent outcomes.
+
+\section{Target-setting rule}
+Once the operational clusters have been validated, a transparent baseline can assign a target $T_c$ to each group and adjust it by a branch-level opportunity measure. Let $e_i>0$ denote an auditable exposure for branch $i$ and $\bar e_c>0$ a reference opportunity within its group. The resulting illustrative policy is
+\begin{equation}\label{eq:target-policy}
+t_{ic}=T_c\frac{e_i}{\bar e_c}.
+\end{equation}
+Equation~\eqref{eq:target-policy} defines the adjusted branch target $t_{ic}$, which equals the group baseline for a branch with average opportunity. The normalization factor maintains proportionality while allowing branches within the same peer group to differ in capacity. To evaluate this proposal, subsequent research should compare a rule-based or geographically stratified baseline with cluster-conditioned targets over held-out periods, keeping group membership, exposure definitions, and target rules fixed before measuring outcomes.

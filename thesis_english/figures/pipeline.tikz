@@ -1,0 +1,13 @@
+\begin{tikzpicture}[
+  >=Latex, node distance=0.16cm,
+  stage/.style={draw=black!65,rounded corners=1.5pt,thick,fill=black!3,
+  minimum width=2.22cm,minimum height=1.22cm,align=center,inner sep=3pt,
+  font=\fontsize{8}{9.5}\selectfont},
+  connection/.style={->,line width=.50pt}]
+\node[stage] (a) {\textbf{Operational data}\\[-.3ex]\footnotesize Branch records};
+\node[stage,right=of a] (b) {\textbf{Synthetic design}\\[-.3ex]\footnotesize Group parameters};
+\node[stage,right=of b] (c) {\textbf{Preprocessing}\\[-.3ex]\footnotesize Units and scaling};
+\node[stage,right=of c] (d) {\textbf{Partitioning}\\[-.3ex]\footnotesize $k$-means};
+\node[stage,right=of d] (e) {\textbf{Evaluation}\\[-.3ex]\footnotesize Recovery and audits};
+\foreach \x/\y in {a/b,b/c,c/d,d/e}{\draw[connection] (\x.east)--(\y.west);}
+\end{tikzpicture}

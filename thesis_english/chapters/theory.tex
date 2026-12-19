@@ -1,0 +1,164 @@
+\BookChapter{Mathematical and Statistical Foundations}{ch:theory}{A rigorous interpretation of bank-branch clusters requires explicit definitions of the data space, distance, partition objective, and statistical summaries. This chapter develops the k-means criterion, the decomposition of variation, feature standardization, measures of within-group dispersion, and methods for evaluating stability. The mathematical analysis clarifies which inferences follow from an optimized partition and which require independent evidence.}
+
+\section{Observations, transformations, and operational weights}
+
+The interpretation of a banking segmentation depends on the mathematical object being optimized and the statistical quantities used to summarize the resulting groups. This chapter develops the Euclidean partitioning problem, derives the principal variance identities, distinguishes alternative normalization schemes, and describes the evaluation of clusters under a transparent set of assumptions. The analysis extends the mathematical framework of the 2023 study.
+
+
+Let $n$ represent the number of branches and $d$ the number of features actually supplied to the numerical estimator. Arrange the measured observations in a matrix $X\in\mathbb R^{n\times d}$, with each row $x_i^{\mathsf T}$ representing one branch. A feature may measure a count, physical area, monetary value, or transformed share. Different features may also depend on distinct observation windows. Therefore, before computing a distance it is necessary to define a map $T$ from raw operational records to the analysis vectors $y_i=T(x_i)$.
+
+A Euclidean distance can be dominated by variables with large numerical units. A standard approach is to define the sample mean of feature $j$ over all $n$ training branches, as in Equation~\eqref{eq:feature-mean}:
+\begin{equation}\label{eq:feature-mean}
+\bar x_{\cdot j}=\frac{1}{n}\sum_{i=1}^{n}x_{ij}.
+\end{equation}
+The symbol $x_{ij}$ is the published measurement of feature $j$ at branch $i$, while $\bar x_{\cdot j}$ is its arithmetic average over branches. Next, Equation~\eqref{eq:feature-variance} defines the unbiased sample-variance estimator when the observations constitute a sample and $n>1$:
+\begin{equation}\label{eq:feature-variance}
+s_{\cdot j}^{2}=\frac{1}{n-1}\sum_{i=1}^{n}
+(x_{ij}-\bar x_{\cdot j})^{2}.
+\end{equation}
+Its square root, $s_{\cdot j}$, is the sample standard deviation, expressed in the same units as $x_{ij}$. The factor $n-1$ is the conventional sample-variance denominator. Standardization\index[subject]{standardization} software often divides by $n$; this multiplies every standardized feature by the same constant and leaves the \emph{k}-means partition unchanged. Finally, Equation~\eqref{eq:feature-scaling} gives the dimensionless standardized feature used in a possible preprocessing pipeline:
+\begin{equation}\label{eq:feature-scaling}
+y_{ij}=\frac{x_{ij}-\bar x_{\cdot j}}{s_{\cdot j}}.
+\end{equation}
+A value of $y_{ij}=1$ indicates that the observation lies one sample standard deviation above its training-sample feature mean; a negative value lies below that mean.
+
+The 2023 implementation employed a different, feature-wise transformation: min--max scaling. Define the sample minimum $m_j=\min_i x_{ij}$ and maximum $M_j=\max_i x_{ij}$ of feature $j$, with $M_j>m_j$. The transformed measurement supplied to the clustering algorithm was
+\begin{equation}\label{eq:minmax-2023}
+\widetilde y_{ij}=\frac{x_{ij}-m_j}{M_j-m_j},\qquad 0\leq \widetilde y_{ij}\leq1.
+\end{equation}
+Equation~\eqref{eq:minmax-2023} maps the training-sample minimum to zero and maximum to one, with intermediate values linearly interpolated. A constant feature has $M_j=m_j$; scikit-learn's \texttt{MinMaxScaler} handles that case using a nonzero protected range in its implementation. The transform preserves the within-feature ordering and does not equalize sample variances. The historical code fits \texttt{MinMaxScaler} to the 51 modeling features before computing distances, using the numerical conventions documented for scikit-learn~\cite{pedregosa2011}. The standard-deviation transformation in Equation~\eqref{eq:feature-scaling} is retained as a comparative method used in the conditional sensitivity reconstruction, and should not be confused with the 2023 pipeline. These transformations are discussed by Hastie, Tibshirani, and Friedman and by Everitt and collaborators~\index[authorindex]{Hastie, T.}\index[authorindex]{Tibshirani, R.}\index[authorindex]{Friedman, J.}\index[authorindex]{Everitt, B. S.}\index[authorindex]{Landau, S.}\index[authorindex]{Leese, M.}\index[authorindex]{Stahl, D.}\cite{hastie2009,everitt2011}. Standardization requires $s_{\cdot j}>0$: a constant feature must be excluded or treated under a declared alternative rule. Strongly skewed positive monetary variables may require a transformation before scaling, with care around zeros and negative values. 
+
+After defining a feature transformation, a weighted squared Euclidean distance can express the relative importance of features. It takes the form
+\begin{equation}\label{eq:weighted-distance}
+d_w^2(y_i,y_\ell)=\sum_{j=1}^d w_j(y_{ij}-y_{\ell j})^2,\qquad w_j\ge0.
+\end{equation}
+Here $d_w^2$ denotes a squared distance between the transformed branch vectors $y_i$ and $y_\ell$, and $w_j$ is a nonnegative feature weight\index[subject]{feature weighting}. Equation~\eqref{eq:weighted-distance} is a weighted metric when all weights are strictly positive and is only a pseudometric if some weights vanish. Setting every $w_j=1$ yields ordinary squared Euclidean distance; see the treatment of dissimilarities by Kaufman and Rousseeuw~\index[authorindex]{Kaufman, L.}\index[authorindex]{Rousseeuw, P. J.}\cite{kaufman1990,everitt2011}. Business-defined weights permit explicit choices about the importance of branch scale, credit, financial health\index[subject]{financial health}, and transactional measures. They also introduce analyst discretion: a weighting scheme should be documented, justified, and assessed through sensitivity analysis. One possible family-balanced construction assigns each variable in group $g$ weight $\alpha_g/d_g$, where $d_g$ is the number of variables in that family and $\sum_g\alpha_g=1$. This prevents an operational family from dominating solely because its raw schema contains many redundant columns, although it does not remove correlation between variables.
+
+\section{Derivation of the \emph{k}-means objective}\label{sec:theory-kmeans}
+
+The \emph{k}-means procedure seeks low within-cluster squared distance; it is not a classifier fitted against a known response. Classical discussions include~\cite{macqueen1967,hartigan1979,hastie2009}. A hard partition of the observations into $K$ nonempty sets is represented by $\mathcal S=(S_1,\dots,S_K)$. Alternatively, let $z_{ic}$ be binary assignment variables, with $z_{ic}=1$ if observation $i$ belongs to cluster $c$ and $\sum_{c=1}^K z_{ic}=1$. For centroid vectors $\mu_c\in\mathbb R^d$, the sum of squared deviations is
+\begin{equation}\label{eq:assign-matrix}
+J(Z,M)=\sum_{i=1}^n\sum_{c=1}^K z_{ic}\,\lVert y_i-\mu_c\rVert_2^2,
+\qquad z_{ic}\in\{0,1\}.
+\end{equation}
+In Equation~\eqref{eq:assign-matrix}, $Z=(z_{ic})$ is the assignment matrix, $M$ collects the centroids, and $J$ is the within-cluster least-squares loss. Each row of $Z$ must contain exactly one entry equal to one; no branch may be assigned to two clusters simultaneously. The objective is separately minimized with respect to the centroids and to assignments. If assignments are held fixed, differentiating with respect to $\mu_c$ gives
+\begin{equation}\label{eq:centroid-derivative}
+\frac{\partial J}{\partial\mu_c}
+=2\sum_{i=1}^n z_{ic}(\mu_c-y_i)=0.
+\end{equation}
+Equation~\eqref{eq:centroid-derivative} expresses the first-order condition: the sum of centroid-to-observation residuals in a fixed cluster vanishes at the optimum. For $n_c=\sum_i z_{ic}>0$, it follows that
+\begin{equation}\label{eq:centroid-update}
+\mu_c=\frac1{n_c}\sum_{i=1}^n z_{ic}y_i.
+\end{equation}
+Equation~\eqref{eq:centroid-update} shows that a centroid is the arithmetic mean of its member observations. This result depends specifically on squared Euclidean distance. Because the objective is quadratic in each centroid, the positive-definite Hessian $2n_cI$ confirms that this stationary point is its unique minimum for a nonempty cluster. If centroids are held fixed, the optimization over each row of $Z$ is separable, giving
+\begin{equation}\label{eq:assign-update}
+z_{ic}=1\quad\text{for }c\in\arg\min_{1\le r\le K}\lVert y_i-\mu_r\rVert_2^2,
+\end{equation}
+In Equation~\eqref{eq:assign-update}, each branch is assigned to a cluster whose centroid minimizes its squared distance. A tie between two centroids requires a documented deterministic convention. Alternating these operations produces a nonincreasing sequence of objective values. It does not prove convergence to the global minimum because the joint optimization problem is nonconvex in the assignments and centroids. The result can depend on the initial centroids and tie-breaking convention.
+
+The familiar schematic representation of the procedure is therefore well-defined: initialize $K$ centroids, assign each branch to its closest centroid, recompute the means, and repeat until an explicit termination condition is satisfied. For each full assignment cycle, evaluating all pairwise distances to centroids requires approximately $O(nKd)$ arithmetic operations. This characterization excludes preprocessing, multiple random restarts, numerical acceleration, and the potentially variable number of iterations. It is preferable to vague descriptions of the method as computationally difficult without stating the size of the actual numerical problem.
+
+\section{Within-, between-, and total-group decomposition}
+
+The following decomposition is a standard analysis-of-variance identity~\cite{hastie2009,everitt2011}. Define the \emph{total sum of squares} (TSS\index[subject]{TSS}) relative to the grand mean $\bar y=n^{-1}\sum_i y_i$, and let $\bar y_c$ be the mean of cluster $c$. Equation~\eqref{eq:tss} is the total variation in the transformed data:
+\begin{equation}\label{eq:tss}
+\mathrm{TSS}=\sum_{i=1}^n\lVert y_i-\bar y\rVert_2^2.
+\end{equation}
+The larger TSS, the more the observations vary around the overall centroid in the given feature space. For every observation in cluster $c$, write $y_i-\bar y=(y_i-\bar y_c)+(\bar y_c-\bar y)$. Expanding the square and summing within each cluster produces a cross term proportional to $\sum_{i\in S_c}(y_i-\bar y_c)$, which vanishes by the definition of the mean. The resulting identity separates the \emph{within-cluster sum of squares} (WCSS), which sums variation around cluster means, and the \emph{between-cluster sum of squares} (BCSS\index[subject]{BCSS}), which measures the distance of cluster centroids from the grand mean, weighted by cluster populations. Consequently,
+\begin{equation}\label{eq:anova-decomp}
+\underbrace{\sum_{i=1}^n\lVert y_i-\bar y\rVert_2^2}_{\mathrm{TSS}}
+=
+\underbrace{\sum_{c=1}^K\sum_{i\in S_c}\lVert y_i-\bar y_c\rVert_2^2}_{\mathrm{WCSS}}
++
+\underbrace{\sum_{c=1}^K n_c\lVert\bar y_c-\bar y\rVert_2^2}_{\mathrm{BCSS}}.
+\end{equation}
+Equation~\eqref{eq:anova-decomp} expresses TSS as the sum of WCSS and BCSS, where $n_c=|S_c|$ is the number of branches in cluster $c$. For fixed observations and preprocessing, TSS is constant. Minimizing WCSS over partitions with a fixed $K$ therefore maximizes BCSS. The identity provides a formal justification for interpreting compact clusters as having greater between-centroid separation relative to the fixed data. It does not prove that all individual branches within a cluster have nearly identical business outcomes.
+
+An equivalent pairwise identity may be derived by expanding the squared differences within a single cluster:
+\begin{equation}\label{eq:pairwise-derived}
+\sum_{i\in S_c}\lVert y_i-\bar y_c\rVert_2^2
+=\frac{1}{2n_c}\sum_{i,\ell\in S_c}\lVert y_i-y_\ell\rVert_2^2.
+\end{equation}
+Equation~\eqref{eq:pairwise-derived} is obtained by expanding each norm and cancelling the centroid terms. It confirms that a centroid-based measure and a pairwise measure describe the same least-squares compactness. The denominator $n_c$ is essential and allows comparison across differently sized groups once the precise normalization convention has been specified.
+
+\section{Relative dispersion and its statistical limits}
+
+The 2023 study describes within-cluster relative dispersion using the \emph{coefficient of variation} (CV), a dimensionless ratio familiar in descriptive statistics~\cite{everitt2011}. For cluster $c$ and feature $j$, first compute the cluster-specific arithmetic mean:
+\begin{equation}\label{eq:cluster-feature-mean}
+\bar x_{cj}=\frac{1}{n_c}\sum_{i\in S_c}x_{ij}.
+\end{equation}
+Equation~\eqref{eq:cluster-feature-mean} differs from the global mean in Equation~\eqref{eq:feature-mean}: its denominator is the number of branches in cluster $c$, not the whole network. Provided $n_c>1$, calculate the within-cluster sample variance:
+\begin{equation}\label{eq:cluster-feature-variance}
+s_{cj}^{2}=\frac{1}{n_c-1}\sum_{i\in S_c}
+(x_{ij}-\bar x_{cj})^{2}.
+\end{equation}
+Equation~\eqref{eq:cluster-feature-variance} measures dispersion in the published feature units squared. Taking its nonnegative square root produces the standard deviation $s_{cj}$. For a positive mean, the conventional standard-deviation coefficient of variation is
+\begin{equation}\label{eq:cv-extended}
+\mathrm{CV}_{cj}=\frac{s_{cj}}{\bar x_{cj}}.
+\end{equation}
+Equation~\eqref{eq:cv-extended} is unit-free: rescaling a positive monetary measurement from units to thousands changes numerator and denominator by the same factor. This property is valuable for comparing relative variation in positive ratio-scale quantities. It does not make the CV a universal quality measure. For small positive means, the ratio is unstable; at zero it is undefined; for negative means it can be negative even though the spread is positive. For these reasons, ratios computed from standardized scores, whose means can be zero or negative, cannot be compared with thresholds designed for positive variables.
+
+The published study also summarized dispersion over broader families of banking variables. Let $\mathcal J_g$ be the set of eligible variables belonging to business family $g$. The first aggregation is the arithmetic mean over the variables in that family:
+\begin{equation}\label{eq:group-cv}
+D_{gc}=\frac{1}{|\mathcal J_g|}
+\sum_{j\in\mathcal J_g}\mathrm{CV}_{cj}.
+\end{equation}
+Equation~\eqref{eq:group-cv} assigns equal importance to each feature in family $g$ for cluster $c$, irrespective of its scale because each CV is dimensionless. This is an explicit choice of feature weights, not an inevitable statistical rule. A second aggregation weights the family dispersion of each cluster by that cluster's population:
+\begin{equation}\label{eq:weighted-group-cv}
+D_g^{(w)}=\frac{1}{n}\sum_{c=1}^{K}n_c D_{gc}.
+\end{equation}
+Here $n=\sum_c n_c$ is the number of branches. Equation~\eqref{eq:weighted-group-cv} assigns more influence to a cluster containing more branches. By contrast, the unweighted mean across clusters would assign equal weight to each group even if its population were very small. The 51-feature table yields a simple mean of 16.8\% and a branch-weighted mean of 17.9\%; averages of the seven family means provide different, clearly identified summaries. The cluster populations are fixed at 400, 300, 2,500, 700, 500, and 800 branches.
+
+\section{Standardized profiles and preference direction}
+The 51 published feature-profile rows are compatible with division by the \emph{mean absolute deviation\index[subject]{mean absolute deviation}} (MAD) across six cluster means. Define the unweighted reference mean of feature $j$ as
+\begin{equation}\label{eq:profile-center}
+m_j=\frac{1}{K}\sum_{c=1}^{K}\bar x_{cj}.
+\end{equation}
+Equation~\eqref{eq:profile-center} gives each generating group the same weight. The corresponding mean absolute deviation about $m_j$ is
+\begin{equation}\label{eq:profile-mad}
+D_j=\frac1K\sum_{c=1}^{K}|\bar x_{cj}-m_j|.
+\end{equation}
+The quantity in Equation~\eqref{eq:profile-mad} is positive for a nonconstant sequence of cluster means. The descriptive standardized score used in this book is
+\begin{equation}\label{eq:mean-z}
+a_{cj}=\frac{\bar x_{cj}-m_j}{D_j},\qquad D_j>0.
+\end{equation}
+Equation~\eqref{eq:mean-z} compares each mean with the unweighted reference mean in units of MAD. Recalculation matches 49 of 51 published six-entry rows within 0.03; the two remaining rows are affected by rounded mean values. A conventional standard-deviation normalization matches none of the 51 rows to the same tolerance. A conventional standard-deviation score could not produce the published extremes, as the bound below shows.
+
+\textbf{Proposition (absolute-deviation bound).} For $K\ge2$ real numbers with nonzero MAD about their arithmetic mean, every standardized score satisfies $|a_{cj}|\le K/2$. Indeed, the signed deviations sum to zero. If one deviation is $d$, the absolute values of all other deviations sum to at least $|d|$, by the triangle inequality. Hence $KD_j\ge2|d|$, proving
+\begin{equation}\label{eq:mad-bound}
+|a_{cj}|\le\frac K2.
+\end{equation}
+For six clusters, Equation~\eqref{eq:mad-bound} gives a maximum absolute score of 3, attained by the published tier-A business-client count of C1. For comparison, the maximum absolute sample-standardized value with $K$ observations is $(K-1)/\sqrt K$, which is approximately 2.04 for $K=6$~\index[authorindex]{Shiffler, R. E.}\cite{shiffler1988}. Eight published feature rows exceed that conventional sample-standard bound.
+
+The sign of a deviation measures its direction from the mean, while economic desirability depends on the variable. Operating cost and operational loss must be assigned a negative preference direction in any utility-like index. An illustrative oriented combination is
+\begin{equation}\label{eq:orient-score}
+Q_c=\sum_{j=1}^{d}\omega_j q_j a_{cj},\qquad
+\omega_j\ge0,\quad\sum_{j=1}^{d}\omega_j=1,\quad q_j\in\{-1,1\}.
+\end{equation}
+Equation~\eqref{eq:orient-score} requires a declared weight $\omega_j$ and preference direction $q_j$ for each feature. It does not establish the financial ranking of a branch without consistent accounting inputs and independent validation. In particular, positive accounting amounts cannot be combined as though they were all favorable outcomes.
+
+\textbf{Proposition (common absolute deviation).} Suppose a positive feature has the same within-group absolute deviation $\sigma_j$ in all clusters and positive mean $\mu_{cj}$. Its relative dispersion is
+\begin{equation}\label{eq:inverse-dispersion}
+D_{cj}^{\mathrm{rel}}=\frac{\sigma_j}{\mu_{cj}}.
+\end{equation}
+Equation~\eqref{eq:inverse-dispersion} shows that relative dispersion decreases whenever the mean increases, even if the absolute deviation remains unchanged. Approximating $\sigma_j$ from the six published pairs of means and dispersion ratios reproduces the feature-level dispersion matrix with $R^2=0.955$ and a mean absolute error of 0.55 percentage points. The floor-area implied deviations range from 77.9 to 83.2 square meters across the six clusters. Thus large relative percentages in low-mean groups cannot alone establish greater absolute heterogeneity; the mathematical effect of a smaller denominator is sufficient to account for much of this pattern.
+
+\section{Selecting and validating a partition}
+
+Several distinct criteria can supplement the 2023 dispersion analysis. For observation $i$, let $a(i)$ denote the mean distance to other observations in its cluster and $b(i)$ the smallest mean distance to observations in any competing cluster. The silhouette score is
+\begin{equation}\label{eq:silhouette}
+s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}},
+\qquad -1\le s(i)\le1,
+\end{equation}
+Equation~\eqref{eq:silhouette} contrasts cohesion $a(i)$ against the least competing-cluster dissimilarity $b(i)$. It is defined only under appropriate nondegenerate grouping conventions, with singleton scores commonly set to zero. Values near one suggest stronger local assignment than values near zero or below zero, under the chosen distance. This formulation follows the validation perspective developed by \cite{rousseeuw1987}. The published aggregate tables do not contain the individual distances required to calculate these scores.
+
+The Caliński–Harabasz\index[subject]{Caliński–Harabasz index} (CH) variance ratio, for $1<K<n$, can be expressed as~\cite{calinski1974}:
+\begin{equation}\label{eq:ch-index}
+\mathrm{CH}(K)=\frac{\mathrm{BCSS}/(K-1)}{\mathrm{WCSS}/(n-K)}.
+\end{equation}
+Equation~\eqref{eq:ch-index} normalizes BCSS by the $K-1$ between-cluster degrees of freedom and WCSS by $n-K$ within-cluster degrees of freedom. A larger value indicates stronger separation relative to compactness under this particular internal criterion. It relates directly to Equation~\eqref{eq:anova-decomp}, but its magnitude is not a statement of external banking validity. When several candidate values of $K$ are admissible, the gap statistic instead evaluates \(\log(\mathrm{WCSS})\) relative to the expected value under a specified reference distribution~\cite{tibshirani2001}. A practical comparison should further include sensitivity to feature selection, random initialization, and synthetic-generation parameters.
+
+A business-focused validation design would reserve later periods or independent branches for testing. One would define targets on a training period, assign held-out branches by the chosen preprocessing and centroids, and compare outcome variation or prediction error against simpler baseline segmentations. Without these additional observations, one can evaluate the internal logic of the proposed method but not its effect on real performance management.
+
+\section{Synthetic generation as a statistical model}
+The 2023 construction concatenated six groups with fixed populations and group-conditioned means and spread parameters. For branch $i$ belonging to assigned generating group $g_i$, feature $j$ was simulated from a normal distribution whose parameters depended on $g_i$. In the present reconstruction the group sizes remain exactly fixed. Independently generated Gaussian columns may violate accounting additivity, produce negative counts, and ignore correlations within a bank; a statistical reconstruction can therefore test computational recoverability while leaving operational validity unresolved. The conditional experiments and their measured effects are reported in Chapter~\ref{ch:extended}.

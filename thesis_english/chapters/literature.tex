@@ -1,0 +1,85 @@
+\BookChapter{Literature Review and Research Context}{ch:literature}{The segmentation of bank branches draws on multivariate statistics, unsupervised learning, operational benchmarking, and synthetic-data research. We review the development of partitioning algorithms, methods for selecting and validating clusters, and prior applications in banking. The discussion distinguishes similarity of measured profiles from business efficiency and establishes the methodological questions that any branch-segmentation study must address.}
+
+\section{Development of partitioning methods}
+
+Research on branch-level segmentation lies at the intersection of multivariate statistics, unsupervised learning, banking performance measurement, and statistical disclosure control. The methodological problem is to construct interpretable and sufficiently stable groups from a heterogeneous collection of operating indicators. The managerial problem is to use such groups as defensible peer sets without confusing operational similarity with financial efficiency or with causal explanations of performance. This chapter reviews the relevant strands of literature, emphasizing distinctions that matter for the interpretation of the published 2023 experiment.
+
+
+The formation of groups from multivariate observations predates contemporary machine-learning terminology. A central idea is to seek a partition whose members resemble one another under a specified notion of distance. The work of \authorentry{MacQueen}{MacQueen, J. B.}~\cite{macqueen1967} provided an influential formulation of sequentially updated means for classification of observations. The terminology \emph{k}-means now encompasses several closely related optimization procedures, not all identical to MacQueen's sequential algorithm. The batch assignment-and-update procedure is often called the Lloyd algorithm~\index[authorindex]{Lloyd, S. P.}\cite{lloyd1982}, while the transfer-based method of \authorentry{Hartigan and Wong}{Hartigan, J. A.}~\index[authorindex]{Hartigan, J. A.}\index[authorindex]{Wong, M. A.}\cite{hartigan1979} employs a different local-search strategy.
+
+The distinction has practical consequences. Two programs described as \emph{k}-means can arrive at different local minima on the same observations, particularly if initialization, feature scaling, convergence thresholds, and random seeds differ. \authorentry{Steinley}{Steinley, D.}~\index[authorindex]{Steinley, D.}\cite{steinley2006} surveys the relationship among objective functions, initialization procedures, variable preprocessing, and several extensions of the method. In banking data, where payroll-account counts and reported monetary amounts may differ by several orders of magnitude, preprocessing may determine which dimensions dominate assignments. It is therefore necessary to define the complete transformation from business records to the metric used by the optimization.
+
+The initialization problem was addressed by \authorentry{Arthur and Vassilvitskii}{Arthur, D.}~\index[authorindex]{Arthur, D.}\index[authorindex]{Vassilvitskii, S.}\cite{arthur2007}, who analyzed the \emph{k}-means++ initialization strategy. Their procedure chooses candidate centers in a way that depends on the squared distance to previously chosen centers and improves the expected initial objective relative to poorly chosen random seeds. It is useful in practical computation, but does not turn a nonconvex partitioning problem into a globally solved one. Multiple initializations remain important when the stability of the final partition matters to decisions about sales objectives and branch classification.
+
+\section{The statistical meaning of a cluster}
+
+A cluster is a property of a representation and a dissimilarity rule. In Euclidean \emph{k}-means, similarity is defined through the squared distance between vectors; it is not a direct statement about equality of financial constraints, branch productivity, customer welfare, or geographical accessibility. \authorentry{Jain}{Jain, A. K.}~\index[authorindex]{Jain, A. K.}\cite{jain2010} emphasizes that grouping observations is fundamentally dependent on the analyst's objective and data representation. Accordingly, a bank may legitimately obtain different segmentations if it measures commercial potential, staffing intensity, digital transactions, or local socioeconomic conditions.
+
+This dependence becomes pronounced as the number of measured attributes increases. When many correlated columns represent almost the same business quantity, an unweighted Euclidean distance counts the associated information repeatedly. When one column carries a much larger numerical scale than the remaining columns, it may dominate distances even if its substantive relevance is modest. More sophisticated approaches, including locally adaptive metrics investigated by \authorentry{Domeniconi and collaborators}{Domeniconi, C.}~\index[authorindex]{Domeniconi, C.}\cite{domeniconi2007}, address the dependence of clustering on a fixed global notion of distance. Such methods offer alternatives for future experimentation, not retroactive descriptions of the 2023 implementation.
+
+An immediate consequence is that \emph{homogeneous} cannot mean homogeneous in every measured respect. It should mean sufficiently similar under selected variables and a stated tolerance. Clusters often contain operational outliers, and cluster-level averages can obscure variation that is relevant to the individual branch. Classification into a peer group is a starting point for benchmarking, with individual targets subsequently determined by an auditable performance rule.
+
+\section{Validation, interpretation, and the choice of cluster count}
+
+The within-cluster sum of squares (WCSS\index[subject]{WCSS}) is the squared Euclidean dispersion of observations about their assigned group centroids\index[subject]{centroid}. It decreases weakly as the number of clusters\index[subject]{K} increases, since a finer partition cannot increase the minimum attainable objective. Consequently, a smaller clustering objective obtained after increasing $K$ is not by itself evidence of a better managerial segmentation. A satisfactory procedure should consider compactness, separation, repeatability, sample size, and whether the resulting groups can support differentiated decisions. Several standard internal indices quantify aspects of this problem. The \emph{silhouette\index[subject]{silhouette}} of \authorentry{Rousseeuw}{Rousseeuw, P. J.}~\index[authorindex]{Rousseeuw, P. J.}\cite{rousseeuw1987} contrasts the average dissimilarity to a point's own cluster with its dissimilarity to the nearest alternative cluster. The \authorentry{Davies--Bouldin\index[subject]{Davies–Bouldin index}}{Davies, D. L.} index~\index[authorindex]{Davies, D. L.}\index[authorindex]{Bouldin, D. W.}\cite{davies1979} summarizes relative within-cluster scatter and between-cluster separation. The variance-ratio approach of \authorentry{Caliński and Harabasz}{Caliński, T.}~\index[authorindex]{Caliński, T.}\index[authorindex]{Harabasz, J.}\cite{calinski1974} compares between- and within-group sums of squares.
+
+A different perspective is provided by the gap statistic\index[subject]{gap statistic} of \authorentry{Tibshirani, Walther, and Hastie}{Tibshirani, R.}~\index[authorindex]{Tibshirani, R.}\index[authorindex]{Walther, G.}\index[authorindex]{Hastie, T.}\cite{tibshirani2001}. It assesses the observed clustering criterion relative to an explicit reference distribution representing data without comparable cluster structure. These measures do not agree automatically, nor do they replace the need to test usefulness for operational decisions. The existence of several indices reflects the absence of a universal definition of the best partition outside a specified objective.
+
+\begin{table}[htbp]
+\centering\small
+\caption[Complementary criteria for evaluating branch clustering]{Complementary criteria for evaluating branch clustering. The definitions summarize established methods; no values for these criteria were calculated in the 2023 study.}\label{tab:validity-taxonomy}
+\begin{tabularx}{\textwidth}{@{}p{2.60cm}X p{2.85cm}@{}}
+\toprule
+Criterion & Main question & Important limitation \\
+\midrule
+Within-cluster sum of squares (WCSS) / inertia & How compact are groups in the chosen Euclidean representation? & Decreases as $K$ increases. \\
+Silhouette width & Are branches closer to their own group than to the nearest competing group? & Depends on dissimilarity and geometry. \\
+Davies--Bouldin & How large is internal scatter relative to centroid separation? & Favors certain geometric structures. \\
+Caliński–Harabasz & How much between-group variability is present relative to within-group variability? & Sensitive to sample geometry and $K$. \\
+Gap statistic & Is observed compactness unusual relative to a specified null reference? & Requires explicit reference model. \\
+Business validation & Can the peer groups explain differences in future operational decisions? & Requires external outcomes and evaluation. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The published research applied a dispersion matrix after identifying six groups, with numerical thresholds proposed for managerial inspection. The matrix is a useful descriptive device because it reports every business variable separately. However, a coefficient of variation\index[subject]{coefficient of variation} is not mathematically equivalent to a silhouette, variance ratio, or predictive validation\index[subject]{validation}. The 2023 code generated an elbow curve of the within-cluster sum of squares for $K=1,\ldots,10$ using the unscaled features, although the final partition was fitted after min--max scaling. No internal validity index was computed in that workflow, so the reported choice of six groups rests principally on the synthetic generator design.
+
+\section{Branch productivity, efficiency, and banking business models}
+
+A retail branch combines resources, demand conditions, financial products, and organizational constraints. Staff, space, and automated service capacity are inputs to a production process, while customer relationships, transactions, revenue, and financial intermediation constitute different types of activity or output. The resulting operating model may differ across regions and across bank strategies. This makes branch comparison a substantive financial-management problem that also requires economic interpretation.
+
+The bank-performance literature provides an important independent point of reference. \authorentry{Paradi and Zhu}{Paradi, J. C.}~\index[authorindex]{Paradi, J. C.}\index[authorindex]{Zhu, H.}\cite{paradi2013} reviewed branch-level studies using data envelopment analysis (DEA), a methodology that assesses relative efficiency with respect to combinations of inputs and outputs. Efficiency modeling asks whether a branch converts resources into outputs effectively; clustering, in the present application, asks whether branches exhibit similar observable profiles. These questions can be combined, but their answers are not identical. For example, a branch with large transaction counts may be in a high-activity cluster while using considerably more staffing resources than an efficient peer.
+
+The banking-specific study of \authorentry{Herrera-Restrepo and collaborators}{Herrera-Restrepo, O.}~\cite{herrera2016} directly connects multivariate description, clustering, and branch operational performance. \authorentry{Marques and Alves}{Marques, B. P.}~\cite{marques2020} consider clustering ensembles for identifying different banking business models. These works suggest two potentially fruitful developments for the present project: comparing partitions with external indicators of profitability or resource utilization, and assessing whether a single algorithm's partition is stable across reasonable modeling choices.
+
+At a different organizational level, \authorentry{Sharahi and Aligholi}{Sharahi, M.}~\cite{sharahi2015} segment bank customers for marketing purposes. Customer segmentation and branch segmentation should not be treated as synonymous. A branch observation aggregates many clients with different behaviors; conclusions about branch-level profiles do not automatically apply to each customer. Likewise, the general financial survey of \authorentry{Tang and collaborators}{Tang, G.}~\cite{tang2022} indicates the variety of clustering applications in financial markets and institutions, but the evaluation target must be defined anew for the bank-branch context.
+
+\begin{table}[htbp]
+\centering\small
+\caption[Conceptual positioning of selected strands of related research]{Conceptual positioning of selected strands of related research.}\label{tab:literature-position}
+\begin{tabularx}{\textwidth}{@{}p{2.55cm}p{2.75cm}X@{}}
+\toprule
+Research perspective & Representative reference & Contribution to the present branch-segmentation problem \\
+\midrule
+Partitioning and initialization & MacQueen; Arthur and Vassilvitskii & Defines the grouping algorithm and the importance of numerical initialization. \\
+Cluster validation & Rousseeuw; Davies and Bouldin; Tibshirani et al. & Supplies geometric and statistical diagnostics beyond relative feature dispersion. \\
+Bank branch evaluation & Herrera-Restrepo et al.; Paradi and Zhu & Distinguishes operational performance and efficiency from descriptive similarity. \\
+Banking business models & Marques and Alves & Motivates robustness studies and comparisons among alternative partitions. \\
+Synthetic data & Raghunathan; Dankar and Mahmoud & Frames generation, fidelity, disclosure, and methodological limitations. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Synthetic financial data and the boundary of inference}
+
+Access to branch-level records is frequently restricted by confidentiality obligations and by duties associated with personal information. Synthetic data provide a means of illustrating algorithms without releasing the underlying branch records. \authorentry{Raghunathan}{Raghunathan, T. E.}~\index[authorindex]{Raghunathan, T. E.}\cite{raghunathan2021} discusses statistical uses of synthetic data, while \authorentry{Dankar and Mahmoud}{Dankar, F. K.}~\index[authorindex]{Dankar, F. K.}\index[authorindex]{Mahmoud, I.}\cite{dankar2021} address practical guidelines for producing synthetic datasets. The report by \authorentry{Hradec and collaborators}{Hradec, J.}~\index[authorindex]{Hradec, J.}\cite{hradec2022} provides another example of synthetic-population construction for research and policy applications.
+
+Brazilian general data protection law, \emph{Lei Geral de Proteção de Dados Pessoais} (LGPD\index[subject]{LGPD}), establishes legal requirements concerning processing of personal data~\index[authorindex]{Brasil}\cite{lgpd2018}. Replacing operational records with simulated observations may reduce some disclosure risks\index[subject]{synthetic data!privacy}, but synthetic status alone does not establish compliance or immunity to disclosure attacks. The manner in which the generator was estimated, the existence of rare categories, and the release of correlated statistics are relevant. Legal assessment requires independent consideration of the dataset and disclosure context.
+
+The generator warrants a separate examination. The published synthetic records were generated with means and standard deviations prescribed by group, and the groups were concatenated before clustering. Consequently, the resulting separation is partly a property of the data construction process. Recovery of six recognizable groups can demonstrate that an algorithm and subsequent summaries behave as intended under those assumptions, but it cannot independently establish the same quality for operational data whose grouping is unknown. It is important to separate \emph{generator recovery}, \emph{internal geometric validity}, and \emph{external business validity} in subsequent research.
+
+\section{Research questions}
+
+The 2023 study motivates a concrete decision problem: how can a network of 5,200 branches be represented by a small set of comparison groups for periodic performance planning? The extended technical treatment addresses four associated questions. First, what objective is actually optimized by the clustering algorithm, and what is meant by similar branches? Second, how does feature construction and transformation influence the solution? Third, which parts of the reported six-cluster structure can be established from the published summary tables, and which require raw observations? Fourth, what evidence would be needed to justify a given peer grouping as fair and operationally useful?
+
+The distinction between evidence types governs the remaining chapters. Earlier numerical results are labeled as observations from the 2023 synthetic experiment. Additional mathematical arguments and validation proposals are theoretical developments of this edition. New visualizations are constructed only from the published summary statistics, without implying that unreported experiments have been performed.

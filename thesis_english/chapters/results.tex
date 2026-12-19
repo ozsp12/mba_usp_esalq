@@ -1,0 +1,86 @@
+\BookChapter{Results and Discussion}{ch:results}{The published 5,200-branch analysis describes six groups using 51 feature means, relative dispersion ratios, business-family aggregates, and scores standardized across group means. This chapter recalculates their summary statistics, interprets the six profiles consistently, and tests accounting additivity before considering regional composition.}
+
+\section{Dispersion in individual features}\label{sec:feature-dispersion}
+Table~\ref{tab:source1} preserves the 51 published feature-by-cluster percentages, now accompanied by their audited simple and population-weighted averages. A group-by-feature relative dispersion is the ratio of a within-group deviation estimate to a positive mean. The archived workbook \texttt{table\_dispersion\_\_a3.csv} reproduces these percentages and identifies the dispersion as the within-cluster standard deviation divided by its mean. The values are consequently interpreted as conventional coefficients of variation. The population-weighted and unweighted summaries are distinct because the cluster populations differ substantially. The 20\% overall and 25\% cluster-level thresholds remain proposed descriptive limits whose ability to select $K$ requires independent evaluation.
+
+\input{tables/table_01}
+
+Averaging all 306 published entries (51 variables in six clusters) gives 16.8\% after one-decimal rounding, while weighting each cluster by its population gives 17.9\%. The simple cluster means are 11.1\%, 12.4\%, 18.6\%, 15.4\%, 24.7\%, and 18.8\%. Averaging seven business-family means instead gives 10.7\%, 13.2\%, 18.5\%, 14.6\%, 22.8\%, and 17.2\%. The second calculation assigns equal weight to families of very unequal sizes, whereas the first assigns equal weight to all 51 variables. The distinction explains the differences between cluster summaries without assuming an error in their underlying observations.
+
+The two relationship-manager-capacity variables have published relative dispersions of zero; the lowest additional simple averages are 8.7\% for the tier-D business-client financial measure and 10.3\% for tier-A personal income. The large values involve tier-C business-client earnings proxies, teller capacity, customer counts, and selected low-income customer categories. The average value of 27\% in the 2023 study belongs to \textrm{AvgMonthlyINSSBenefitsAmount}, not \textrm{AvgMonthlySalaryValue}. Relative deviation is sensitive to the magnitude of the mean: an approximately common absolute spread of 80 square meters produces a larger percentage for a smaller branch. Equation~\eqref{eq:inverse-dispersion} makes that relationship explicit; the full table has an $R^2$ of 0.955 under this approximation.
+
+\section{Business-family aggregation}\label{sec:group-dispersion}
+The seven variable families were defined to support operational interpretation. Table~\ref{tab:source4} presents the six published family dispersions together with simple and weighted summaries. Business Potential averages 22\% across clusters and 23\% with branch weights, while Credit averages 14\% and 15\%, respectively. The difference arises from the distribution of branches among clusters and the number of variables assigned to each business family. It does not independently establish a qualitative hierarchy of cluster validity.
+
+\input{tables/table_04}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.96\textwidth]{figures/dispersion_heatmap.png}
+\caption[Published relative dispersion by family and cluster]{Published relative dispersion by family and cluster. The percentages quantify variation relative to group means; they are not direct measures of absolute variance.}\label{fig:dispersion}
+\end{figure}
+
+For any feature with a common absolute spread, Equation~\eqref{eq:inverse-dispersion} predicts an inverse association between group mean and relative dispersion. The audit estimates absolute floor-area spreads of 80.5, 78.1, 80.3, 77.9, 83.2, and 80.0 square meters for C1--C6. Hence the larger percentage associated with smaller branches should be interpreted through the mean denominator, not automatically attributed to greater within-cluster heterogeneity. This same effect arises in several monetary and count variables by construction.
+
+\section{Cluster means and profiles}\label{sec:mean-features}
+Table~\ref{tab:source6} preserves the reported mean of each modeled feature in all six groups. The populations are C1: 400 branches, C2: 300, C3: 2,500, C4: 700, C5: 500, and C6: 800. Accordingly C3 accounts for 48.1\% of the synthetic network, a material source of difference between cluster-weighted and branch-weighted analyses.
+
+\input{tables/table_06}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.92\textwidth]{figures/cluster_sizes.png}
+\caption[Branch populations in the six groups]{Branch populations in the six groups (5,200 branches in total).}\label{fig:cluster-sizes}
+\end{figure}
+
+C1 combines large floor area, numerous individual and business customers, high business-potential values, substantial credit-related activity, and the highest investment-transaction counts. C2 has large customer portfolios and business-potential measures close to those of C1, although its reported physical area is 601 square meters, close to C4 at 599 square meters. Its investment-transaction counts are low and its published earnings figure is the lowest among the six groups. C3 is the most populous group, with moderate scale and comparatively low business-potential and transaction values; its financial-health interpretation is complicated by the accounting inconsistencies discussed below. C4 is intermediate across most observed characteristics and ranks third on investment activity. C5 is the smallest operating profile, with lower means across customer counts, financial indicators, and transaction flows. C6 has a large floor area and customer base but the lowest relative transaction-volume score; it ranks second in investment activity on the published family comparison. The reported business-potential means for C5 and C6 are similar in their aggregated standardized profiles.
+
+These six descriptions are grounded in the displayed means. They provide operational categories whose later use in target allocation would require an explicitly chosen financial criterion. Cluster labels are identifiers and contain no inherent ordering of economic desirability.
+
+\section{Standardized relative scores}\label{sec:standardized}
+The published feature scores, reconstructed with mean absolute deviation across the six group means, use Equation~\eqref{eq:mean-z}. Table~\ref{tab:source7} reports the seven business-family averages, while Table~\ref{tab:source8} separates branch-weighted score means from between-group separation in the unstandardized family variables. The final column of Table~\ref{tab:source8} measures the unweighted mean absolute deviation of the six raw cluster means divided by their unweighted mean, averaged within each feature family. It is a measure of separation among the group means, not a within-cluster homogeneity index. For Business Potential it is 0.26, computed before rounding the constituent feature means.
+
+\input{tables/table_07}
+\input{tables/table_08}
+
+The negatively signed weighted scores principally reflect the population imbalance. C3 contains 48.1\% of branches and lies below the unweighted mean on most positive business indicators; its substantial weight pulls the network mean below the unweighted cluster center. The simple average between-cluster separations of approximately 0.21 are shared by Credit, Investment, and Transaction Value, so Investment cannot be uniquely designated the least separated family.
+
+\section{Individual scores and accounting checks}\label{sec:individual-z}
+Table~\ref{tab:source9} supplies all 51 six-group standardized feature means. Their arithmetic averages rank the published raw score profiles as C1, C2, C4, C6, C3, and C5, whether the averaging unit is the individual variable or an equally weighted business family. This is a ranking of reported numerical levels and is not a bank-performance ranking. For example, higher operating costs are adverse despite their positive contributions in the published financial-health average.
+
+\input{tables/table_09}
+
+\begin{table}[htbp]
+\centering\footnotesize\renewcommand{\arraystretch}{1.20}
+\caption[Variation in standardized cluster scores]{Variability of published standardized scores across the 51 indicators. The last column reports mean absolute deviation across the feature scores within each cluster.}\label{tab:zscores-summary}
+\begin{tabular}{@{}lrr@{}}\toprule
+Cluster & Mean score & Mean absolute deviation \\\midrule
+C1 & 1.45 & 0.25 \\
+C2 & 0.99 & 0.54 \\
+C3 & −0.64 & 0.27 \\
+C4 & −0.03 & 0.23 \\
+C5 & −1.49 & 0.35 \\
+C6 & −0.27 & 0.90 \\
+\bottomrule\end{tabular}
+\end{table}
+
+Financial Health is affected by the direction assigned to costs and operational losses. Its published average scores are approximately 1.24, 0.51, $-1.03$, $-0.10$, $-1.42$, and 0.80 across C1--C6. Reversing the two adverse indicators produces the corresponding oriented values 0.26, $-0.52$, 0.89, $-0.07$, $-0.37$, and $-0.19$. The reversal makes C3 appear strongest and C2 weakest within this four-feature family. Because the accounting identities do not reconcile in three groups, neither ranking is an admissible economic conclusion.
+
+\begin{table}[htbp]
+\centering\fontsize{8.5}{10.4}\selectfont\renewcommand{\arraystretch}{1.20}
+\caption[Accounting consistency check in monetary units]{Accounting consistency check in monetary units. The subtraction is a diagnostic comparison; the published EBITDA measure may differ if additional accounting elements were intended.}\label{tab:accounting-audit}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Cluster & Revenue $-$ cost $-$ loss & Reported EBITDA & Difference \\\midrule
+C1 & 559,519 & 556,841 & 2,678 \\
+C2 & 553,890 & 280,023 & 273,867 \\
+C3 & 572,078 & 420,083 & 151,995 \\
+C4 & 417,482 & 418,740 & −1,258 \\
+C5 & 282,874 & 282,672 & 202 \\
+C6 & 342,060 & 558,893 & −216,833 \\
+\bottomrule\end{tabular}
+\end{table}
+
+The synthetic source has additional additivity concerns: the sum of the specified ATM transaction components represents only 56\% of the published ATM total in C6; the selected manager activity components sum to 84\% of the reported manager total in C2. The operating cost and loss of C3 are both 0.375 times their C4 analogues. The archived generator parameter table identifies the source of these mismatches. The C2 design profile has revenue, cost, loss, and reported EBITDA means of 880,000, 240,000, 80,000, and 280,000 units, respectively; the C3 design profile has 660,000, 67,500, 22,500, and 420,000; and the C6 design profile has 660,000, 240,000, 80,000, and 560,000. Thus the inconsistency predates sampling and is encoded directly in the prescribed means. The nominal totals also require definition of any unreported operating components.
+
+\section{Regional composition}\label{sec:cluster-profiles}
+Table~\ref{tab:source10} presents rounded within-cluster state shares. The archived geographic worksheet gives exact state proportions corresponding to integer group counts. Reconstructing these counts yields a chi-square statistic of $91.9914$ with $130$ degrees of freedom, $p=0.9953$, and Cram\'er's $V=0.0595$. This is compatible with independence between state and cluster. The 2023 table of rounded percentages is retained for provenance; no conclusions rely on the rounded column totals. In S\~ao Paulo, C3 accounts for 550 of the 1,156 synthetic branches, approximately 47.6\%, compared with 48.1\% in the network. State is absent from the 51 modeled fields in Appendix~\ref{app:dictionary}; the table therefore supplies geographic description without evidence of regional discrimination by the clustering algorithm.
+
+\input{tables/table_10}

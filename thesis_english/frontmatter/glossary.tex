@@ -1,0 +1,42 @@
+\chapter*{Glossary}\addcontentsline{toc}{chapter}{Glossary}
+\noindent This glossary defines the terminology and symbols used throughout this book. Terms describing banking operations are distinguished from statistical constructs when appropriate.
+\vspace{.6em}
+\begingroup\footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{@{}p{.27\textwidth}p{.64\textwidth}@{}}
+\toprule\textbf{Term or symbol}&\textbf{Definition}\\\midrule\endfirsthead
+\toprule\textbf{Term or symbol}&\textbf{Definition}\\\midrule\endhead
+\bottomrule\endlastfoot
+\textbf{Adjusted Rand index}&Chance-corrected measure of agreement between two cluster partitions; a value of one means exact agreement up to permutation of group labels.\\
+\textbf{ATM}&Automated teller machine, used for self-service banking transactions.\\
+\textbf{BCSS}&Between-cluster sum of squares; a measure of the separation of cluster centroids relative to the global mean.\\
+\textbf{Benchmark}&A reference value or reference group used to interpret relative operational performance.\\
+\textbf{Branch}&An individual physical location of a retail bank; the unit of observation in the dataset.\\
+\textbf{Business potential}&A group of predictors summarizing customers' income, business-related receipts, and opportunities for product provision.\\
+{\bfseries\fontspec{DejaVu Serif}Caliński–Harabasz}&Variance-ratio index comparing between- and within-cluster sums of squares.\\
+\textbf{Centroid, $\boldsymbol\mu_c$}&Arithmetic mean of the feature vectors assigned to cluster $c$.\\
+\textbf{Cluster, $S_c$}&A set of branches assigned to a common profile by the clustering algorithm.\\
+\textbf{Coefficient of variation, $\mathrm{CV}$}&The ratio of a declared scale estimate to the mean, $s/\bar{x}$, generally expressed as a percentage for positive means.\\
+\textbf{Credit}&Business indicator group associated with loan transactions and credit-card payments.\\
+\textbf{Data dimensionality, $d$}&The number of quantitative attributes used to represent each branch.\\
+{\bfseries\fontspec{DejaVu Serif}Davies–Bouldin index}&Internal validation index based on the ratio of within-cluster scatter to separation between clusters.\\
+\textbf{EBITDA}&Earnings before interest, taxes, depreciation, and amortization, reported in the data fields; its banking-specific accounting interpretation requires reconciliation.\\
+\textbf{Feature weight, $w_j$}&Nonnegative weight specifying the relative contribution of feature $j$ to a weighted distance.\\
+\textbf{Financial health}&Branch-level revenue, operating cost, operating losses, and EBITDA characteristics.\\
+\textbf{Gap statistic}&Cluster-selection method comparing observed within-cluster dispersion to a reference null distribution.\\
+\textbf{INSS}&\emph{Instituto Nacional do Seguro Social}, the Brazilian social-security agency.\\
+\textbf{Investment}&Feature family describing investment-related transactions and customer activity.\\
+\textbf{$K$}&Prescribed number of clusters in the \emph{k}-means partition.\\
+\textbf{LGPD}&\emph{Lei Geral de Proteção de Dados Pessoais}, the Brazilian general data protection law.\\
+\textbf{Mean absolute deviation (MAD)}&Mean absolute deviation about the arithmetic mean, $n^{-1}\sum_i|x_i-\bar x|$.\\
+\textbf{Silhouette score}&Normalized difference between dissimilarity within an assigned cluster and to its closest alternative cluster.\\
+\textbf{Size}&Feature family describing a branch's physical capacity, employees, ATMs, and customer base.\\
+\textbf{Standardized score}&The signed deviation from an unweighted mean divided by the unweighted mean absolute deviation across six cluster means.\\
+\textbf{Synthetic data}&Artificial observations drawn from statistical models with explicitly declared statistical assumptions and without releasing operational records.\\
+\textbf{Transaction value}&Feature family measuring monetary amounts handled in customer transactions.\\
+\textbf{Transaction volume}&Feature family measuring counts of customer transactions.\\
+\textbf{TSS}&Total sum of squares, decomposed into WCSS and BCSS for Euclidean cluster partitions.\\
+\textbf{Validation}&Assessment of statistical compactness, separation, reproducibility, and/or external managerial usefulness of a partition.\\
+\textbf{WCSS}&Within-cluster sum of squares, the \emph{k}-means optimization criterion.\\
+\textbf{$x_{ij}$}&Value of feature $j$ for branch $i$.\\
+\end{longtable}
+\endgroup

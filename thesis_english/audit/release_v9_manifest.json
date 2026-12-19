@@ -1,0 +1,100 @@
+{
+  "source": "version 8 frozen tables/equations",
+  "expected_author_index_names": [
+    "Aligholi, M.",
+    "Alves, C. F.",
+    "Arabie, P.",
+    "Arthur, D.",
+    "Bouldin, D. W.",
+    "Brasil",
+    "Caliński, T.",
+    "Cooper, M. C.",
+    "Dankar, F. K.",
+    "Davies, D. L.",
+    "Domeniconi, C.",
+    "Everitt, B. S.",
+    "Friedman, J.",
+    "Harabasz, J.",
+    "Harris, C. R.",
+    "Hartigan, J. A.",
+    "Hastie, T.",
+    "Hennig, C.",
+    "Herrera-Restrepo, O.",
+    "Hradec, J.",
+    "Hubert, L.",
+    "Instituto Brasileiro de Geografia e Estatística",
+    "International Accounting Standards Board",
+    "Jain, A. K.",
+    "Kaufman, L.",
+    "Landau, S.",
+    "Leese, M.",
+    "Lloyd, S. P.",
+    "MacQueen, J. B.",
+    "Mahmoud, I.",
+    "Marques, B. P.",
+    "Milligan, G. W.",
+    "Paradi, J. C.",
+    "Pedregosa, F.",
+    "Raghunathan, T. E.",
+    "Rousseeuw, P. J.",
+    "Sharahi, M.",
+    "Shiffler, R. E.",
+    "Stahl, D.",
+    "Steinley, D.",
+    "Tang, G.",
+    "Tian, R.",
+    "Tibshirani, R.",
+    "U.S. Securities and Exchange Commission",
+    "Vassilvitskii, S.",
+    "Walther, G.",
+    "Wong, M. A.",
+    "Wu, B.",
+    "Zhu, H."
+  ],
+  "tables": {
+    "5.1": {
+      "rows": 51,
+      "sha256": "475e83838c6676f3f94ed71a5e6bb9dde0d1d566dfa77232e7ac40c23fd96bcf"
+    },
+    "5.2": {
+      "rows": 7,
+      "sha256": "e490b2af6cbf1d6a2f82d5f38fe4721c6efdf29aa85eb0baf9f43e63a3e6154f"
+    },
+    "5.3": {
+      "rows": 51,
+      "sha256": "300eb72bd06716a35132cfe3f359256211d36e1b570a74c56ee9ac2059587d57"
+    },
+    "5.4": {
+      "rows": 7,
+      "sha256": "26eb900276b327e28b01c2f46432fed4c13796a39927b255ae0009fe7a36b146"
+    },
+    "5.5": {
+      "rows": 7,
+      "sha256": "43fa001d65bfa54f319b48f8d87253ed461926fd20a641a6bf5a1f4eb2c2f9b9"
+    },
+    "5.6": {
+      "rows": 51,
+      "sha256": "56a70e85d3993eb7bf3fd479bec744cf7b43be3721b41f62b100d5b6129cbbfc"
+    },
+    "5.9": {
+      "rows": 27,
+      "sha256": "680a4f7e2eac17a8623e4a24f6c9e8f4f35996a7115d431e275a0bcb2094011e"
+    },
+    "5.7": {
+      "rows": 6,
+      "sha256": "e36cf41853052a641222e622a38855f35f819c5ccab03d989c72d857b63280c3"
+    },
+    "5.8": {
+      "rows": 6,
+      "sha256": "014142b732e6375301968539a105bbab0402133db007e549c206b7030462966b"
+    },
+    "6.1": {
+      "rows": 10,
+      "sha256": "5947597558be0b16b1780d63cef87a450cb5e0a3ad2bd26bb9d541705c88ee36"
+    }
+  },
+  "equation_bodies": {
+    "count": 25,
+    "sha256": "48a684f2c16b957a4a965eec0871e731ea0ba13fee7ec64c204a3b5fbf9138c3"
+  }
+}
