@@ -39,5 +39,5 @@ ax.set_xticks(np.arange(-.5,6,1),minor=True);ax.set_yticks(np.arange(-.5,7,1),mi
 ax.grid(which='minor',color='white',linewidth=1);ax.tick_params(which='minor',bottom=False,left=False)
 for sp in ax.spines.values():sp.set_visible(False)
 fig.subplots_adjust(left=.31,right=.99,bottom=.13,top=.99)
-fig.savefig(figdir/'dispersion_heatmap.png',dpi=250);fig.savefig(figdir/'dispersion_heatmap.pdf');plt.close(fig)
-print("Figures regenerated: cluster_sizes.png, dispersion_heatmap.png, dispersion_heatmap.pdf.")
+fig.savefig(figdir/'dispersion_heatmap.png',dpi=250);plt.close(fig)
+print("Figures regenerated: cluster_sizes.png and dispersion_heatmap.png.")
